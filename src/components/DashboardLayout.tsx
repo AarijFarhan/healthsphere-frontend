@@ -1,0 +1,209 @@
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  HeartPulse, LayoutDashboard, Activity, Calendar, FileText,
+  Brain, Upload, Settings, Bell, LogOut, Menu, X,
+  User, MessageCircle, Pill, Stethoscope, FileBarChart,
+  Shield, Users, Server, TrendingUp,
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const patientNav = [
+  { to: '/dashboard/patient', icon: LayoutDashboard, label: 'Overview' },
+  // { to: '/dashboard/patient/timeline', icon: Activity, label: 'Timeline' },
+  // { to: '/dashboard/patient/labs', icon: FileText, label: 'Lab Results' },
+  // { to: '/dashboard/patient/insights', icon: Brain, label: 'AI Insights' },
+  { to: '/dashboard/patient/chat', icon: MessageCircle, label: 'AI Health Chat' },
+  // { to: '/dashboard/patient/documents', icon: Upload, label: 'Documents' },
+  // { to: '/dashboard/patient/appointments', icon: Calendar, label: 'Appointments' },
+  { to: '/dashboard/patient/medications', icon: Pill, label: 'Medications' },
+  { to: '/dashboard/patient/symptoms', icon: Stethoscope, label: 'Symptoms' },
+  { to: '/dashboard/patient/reports', icon: FileBarChart, label: 'Reports' },
+  { to: '/dashboard/patient/notifications', icon: Bell, label: 'Notifications' },
+  { to: '/dashboard/patient/settings', icon: Settings, label: 'Settings' },
+];
+
+const clinicianNav = [
+  { to: '/dashboard/clinician', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/dashboard/clinician/patients', icon: Users, label: 'Patients' },
+  { to: '/dashboard/clinician/analytics', icon: TrendingUp, label: 'Analytics' },
+  // { to: '/dashboard/clinician/chat', icon: MessageCircle, label: 'AI Assistant' },
+  // { to: '/dashboard/clinician/notifications', icon: Bell, label: 'Notifications' },
+  { to: '/dashboard/clinician/settings', icon: Settings, label: 'Settings' },
+];
+
+const adminNav = [
+  { to: '/dashboard/admin', icon: Server, label: 'Dashboard' },
+  // { to: '/dashboard/admin/patients', icon: Users, label: 'Patients' },
+  // { to: '/dashboard/admin/facilities', icon: Shield, label: 'Facilities' },
+  { to: '/dashboard/admin/notifications', icon: Bell, label: 'Notifications' },
+  { to: '/dashboard/admin/settings', icon: Settings, label: 'Settings' },
+];
+
+function getNavLinks(role: string) {
+  if (role === 'patient') return patientNav;
+  if (role === 'clinician') return clinicianNav;
+  return adminNav;
+}
+
+function getPortalName(role: string) {
+  if (role === 'patient') return 'Patient Portal';
+  if (role === 'clinician') return 'Clinician Portal';
+  return 'Admin Panel';
+}
+
+export default function DashboardLayout({ children, role }: { children: React.ReactNode; role: 'patient' | 'clinician' | 'admin' }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const navLinks = getNavLinks(role);
+  const portalName = getPortalName(role);
+
+  // Derive display name
+  const displayName =
+    user?.patient?.fullName ||
+    user?.clinician?.fullName ||
+    user?.email?.split('@')[0] ||
+    'User';
+
+  const initial = displayName[0]?.toUpperCase() || 'U';
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const notifLink = `/dashboard/${role}/notifications`;
+  const chatLink = `/dashboard/${role}/chat`;
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* ── Mobile overlay ── */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* ── Sidebar ── */}
+      <aside
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-gray-200 flex flex-col shrink-0 transition-transform duration-200 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        {/* Logo */}
+        <div className="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
+          <Link to="/" className="flex items-center gap-2 group" onClick={() => setSidebarOpen(false)}>
+            <HeartPulse className="w-7 h-7 text-teal-600 group-hover:scale-110 transition-transform" />
+            <span className="text-lg font-bold">
+              Health<span className="text-teal-600">Sphere</span>
+            </span>
+          </Link>
+          <button
+            className="lg:hidden ml-auto p-1 rounded-lg hover:bg-gray-100"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X className="w-5 h-5 text-gray-500" />
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          {navLinks.map((link) => {
+            const isActive = location.pathname === link.to;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? 'bg-teal-50 text-teal-700 shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+              >
+                <link.icon className="w-5 h-5 shrink-0" />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* User footer */}
+        <div className="p-4 border-t border-gray-100 shrink-0">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-teal-700 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0">
+              {initial}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium text-gray-900 truncate">{displayName}</div>
+              <div className="text-xs text-gray-500 capitalize">{role}</div>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-600 transition-colors w-full"
+          >
+            <LogOut className="w-4 h-4" /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* ── Main content area ── */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="h-16 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30 shrink-0">
+          <button
+            className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+            onClick={() => setSidebarOpen(true)}
+          >
+            <Menu className="w-5 h-5 text-gray-600" />
+          </button>
+          <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500">
+            <Shield className="w-4 h-4 text-teal-600" />
+            {portalName}
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to={notifLink}
+              className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              title="Notifications"
+            >
+              <Bell className="w-5 h-5 text-gray-500" />
+              <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                3
+              </span>
+            </Link>
+            <Link
+              to={chatLink}
+              className="p-2 rounded-lg hover:bg-teal-50 text-teal-600 transition-colors"
+              title="AI Health Assistant"
+            >
+              <MessageCircle className="w-5 h-5" />
+            </Link>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <motion.main
+          className="flex-1 p-4 lg:p-6 overflow-y-auto"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          {children}
+        </motion.main>
+      </div>
+    </div>
+  );
+}

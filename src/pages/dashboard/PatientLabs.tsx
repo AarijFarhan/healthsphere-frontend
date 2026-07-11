@@ -1,0 +1,192 @@
+import { useState, useEffect } from 'react';
+import DashboardLayout from '../../components/DashboardLayout';
+import { useAuth } from '../../contexts/AuthContext';
+import { patientsApi } from '../../api/endpoints';
+import { Activity, Filter, TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+
+export default function PatientLabs() {
+  const { user } = useAuth();
+  const [labs, setLabs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedMetric, setSelectedMetric] = useState('all');
+  const [dateRange, setDateRange] = useState('6m');
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const me = await patientsApi.get(user?.patient?.id || '');
+        const end = new Date();
+        const start = new Date();
+        if (dateRange === '3m') start.setMonth(start.getMonth() - 3);
+        else if (dateRange === '6m') start.setMonth(start.getMonth() - 6);
+        else if (dateRange === '1y') start.setFullYear(start.getFullYear() - 1);
+
+        const res = await patientsApi.labResults(me.data.id, {
+          startDate: start.toISOString(),
+          endDate: end.toISOString(),
+        });
+        setLabs(res.data);
+      } catch (err) {
+        console.error('Failed to load labs:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [user, dateRange]);
+
+  // Get unique metrics
+  const metrics = [...new Set(labs.map((l: any) => l.testName))];
+
+  // Filter labs
+  const filteredLabs = selectedMetric === 'all'
+    ? labs
+    : labs.filter((l: any) => l.testName === selectedMetric);
+
+  // Group by test name for chart
+  const chartData = (() => {
+    if (selectedMetric === 'all') {
+      // Show all metrics in one chart
+      const dates = [...new Set(labs.map((l: any) => l.testDate))].sort();
+      return dates.map((d) => {
+        const point: any = { date: new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) };
+        metrics.forEach((m) => {
+          const match = labs.find((l: any) => l.testName === m && l.testDate === d);
+          if (match) point[m] = match.value;
+        });
+        return point;
+      });
+    }
+    return filteredLabs
+      .sort((a: any, b: any) => new Date(a.testDate).getTime() - new Date(b.testDate).getTime())
+      .map((l: any) => ({
+        date: new Date(l.testDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        value: l.value,
+      }));
+  })();
+
+  const chartColors = ['#0F8B8D', '#6366f1', '#f59e0b', '#ef4444', '#8b5cf6', '#10b981'];
+
+  if (loading) {
+    return (
+      <DashboardLayout role="patient">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout role="patient">
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Lab Results</h1>
+            <p className="text-sm text-gray-500 mt-1">Track your health metrics over time.</p>
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={selectedMetric}
+              onChange={(e) => setSelectedMetric(e.target.value)}
+              className="input-field text-sm !py-2 !w-auto"
+            >
+              <option value="all">All Metrics</option>
+              {metrics.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+            <select
+              value={dateRange}
+              onChange={(e) => setDateRange(e.target.value)}
+              className="input-field text-sm !py-2 !w-auto"
+            >
+              <option value="3m">Last 3 months</option>
+              <option value="6m">Last 6 months</option>
+              <option value="1y">Last year</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Chart */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <Activity className="w-5 h-5 text-teal-600" /> Trend View
+          </h2>
+          {chartData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={320}>
+              {selectedMetric === 'all' ? (
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend />
+                  {metrics.map((m, i) => (
+                    <Line key={m} type="monotone" dataKey={m} stroke={chartColors[i % chartColors.length]} strokeWidth={2} dot={{ r: 3 }} />
+                  ))}
+                </LineChart>
+              ) : (
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="value" stroke="#0F8B8D" strokeWidth={2} dot={{ r: 4, fill: '#0F8B8D' }} />
+                </LineChart>
+              )}
+            </ResponsiveContainer>
+          ) : (
+            <p className="text-sm text-gray-500 text-center py-12">No data for the selected filters.</p>
+          )}
+        </div>
+
+        {/* Table */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-left">
+                <tr>
+                  <th className="px-4 py-3 font-medium text-gray-700">Test</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">Value</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">Reference Range</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">Date</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">Facility</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredLabs.map((lab: any) => (
+                  <tr key={lab.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 font-medium text-gray-900">{lab.testName}</td>
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-sm">
+                        {lab.value} <span className="text-gray-400">{lab.unit}</span>
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-500">{lab.referenceRange}</td>
+                    <td className="px-4 py-3 text-gray-500">
+                      {new Date(lab.testDate).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 text-gray-500">{lab.facility?.name || '—'}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                        lab.isAbnormal ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'
+                      }`}>
+                        {lab.isAbnormal ? 'Abnormal' : 'Normal'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {filteredLabs.length === 0 && (
+            <p className="text-sm text-gray-500 text-center py-8">No lab results found.</p>
+          )}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
