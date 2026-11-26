@@ -1,17 +1,48 @@
+import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import { useAuth } from '../../contexts/AuthContext';
+import { cliniciansApi } from '../../api/endpoints';
 import { Activity, TrendingDown, Clock, Zap } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-const mockData = [
-  { month: 'May', patients: 45, diagnoses: 32, avgTimeToDx: 4.2 },
-  { month: 'Jun', patients: 52, diagnoses: 38, avgTimeToDx: 3.8 },
-  { month: 'Jul', patients: 48, diagnoses: 35, avgTimeToDx: 3.5 },
-  { month: 'Aug', patients: 58, diagnoses: 42, avgTimeToDx: 3.1 },
-  { month: 'Sep', patients: 55, diagnoses: 40, avgTimeToDx: 2.9 },
-  { month: 'Oct', patients: 62, diagnoses: 46, avgTimeToDx: 2.7 },
-];
-
 export default function ClinicianAnalytics() {
+  const { user } = useAuth();
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await cliniciansApi.analytics(user?.clinician?.id || 'clinician-1-id');
+        setData(res.data);
+      } catch {
+        setError('Unable to load analytics data.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  const kpis = data?.kpis || {
+    avgTimeToDx: { value: '0', unit: 'days', trend: '→ 0%' },
+    redundantTestsReduced: { value: '0', unit: '%', trend: '→ 0%' },
+    monthlyPatientVolume: { value: '0', unit: '', trend: '→ 0%' },
+    aiAssistedDiagnoses: { value: '0', unit: '', trend: '→ 0%' },
+  };
+  const chartData = data?.monthly || [];
+
+  if (loading) {
+    return (
+      <DashboardLayout role="clinician">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout role="clinician">
       <div className="space-y-6">
@@ -20,13 +51,16 @@ export default function ClinicianAnalytics() {
           <p className="text-sm text-gray-500 mt-1">Efficiency metrics and patient volume trends.</p>
         </div>
 
-        {/* KPI cards */}
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+        )}
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'Avg Time to Diagnosis', value: '2.7', unit: 'days', icon: Clock, trend: '↓ 35%', color: 'text-green-600 bg-green-50' },
-            { label: 'Redundant Tests Reduced', value: '28', unit: '%', icon: TrendingDown, trend: '↓ 12 pts', color: 'text-teal-600 bg-teal-50' },
-            { label: 'Monthly Patient Volume', value: '62', unit: '', icon: Activity, trend: '↑ 38%', color: 'text-blue-600 bg-blue-50' },
-            { label: 'AI-Assisted Diagnoses', value: '46', unit: '', icon: Zap, trend: '↑ 44%', color: 'text-purple-600 bg-purple-50' },
+            { label: 'Avg Time to Diagnosis', ...kpis.avgTimeToDx, icon: Clock, color: 'text-green-600 bg-green-50' },
+            { label: 'Redundant Tests Reduced', ...kpis.redundantTestsReduced, icon: TrendingDown, color: 'text-teal-600 bg-teal-50' },
+            { label: 'Monthly Patient Volume', ...kpis.monthlyPatientVolume, icon: Activity, color: 'text-blue-600 bg-blue-50' },
+            { label: 'AI-Assisted Diagnoses', ...kpis.aiAssistedDiagnoses, icon: Zap, color: 'text-purple-600 bg-purple-50' },
           ].map((kpi, i) => (
             <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className={`w-10 h-10 ${kpi.color} rounded-xl flex items-center justify-center mb-3`}>
@@ -45,15 +79,14 @@ export default function ClinicianAnalytics() {
           ))}
         </div>
 
-        {/* Charts */}
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Patient Volume & Diagnoses</h2>
             <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={mockData}>
+              <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                 <Tooltip />
                 <Line type="monotone" dataKey="patients" stroke="#0F8B8D" strokeWidth={2} dot={{ r: 4 }} name="Patients" />
                 <Line type="monotone" dataKey="diagnoses" stroke="#6366f1" strokeWidth={2} dot={{ r: 4 }} name="Diagnoses" />
@@ -64,10 +97,10 @@ export default function ClinicianAnalytics() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Avg Time to Diagnosis (days)</h2>
             <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={mockData}>
+              <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis domain={[2, 5]} tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} domain={[0, 'auto']} />
                 <Tooltip />
                 <Line type="monotone" dataKey="avgTimeToDx" stroke="#10b981" strokeWidth={2} dot={{ r: 4, fill: '#10b981' }} name="Days to Diagnosis" />
               </LineChart>

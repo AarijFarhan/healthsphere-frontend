@@ -9,6 +9,7 @@ export default function ClinicianDashboard() {
   const { user } = useAuth();
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const load = async () => {
@@ -16,29 +17,7 @@ export default function ClinicianDashboard() {
         const res = await adminApi.metrics();
         setMetrics(res.data);
       } catch {
-        // Fallback mock data
-        setMetrics({
-          totalPatients: 10,
-          totalRecords: 25,
-          totalInsights: 18,
-          totalAppointments: 15,
-          ocrCompleted: 2,
-          digitizationRate: '66.7',
-          appointmentsByStatus: [
-            { status: 'confirmed', _count: 8 },
-            { status: 'requested', _count: 4 },
-            { status: 'completed', _count: 2 },
-            { status: 'cancelled', _count: 1 },
-          ],
-          recordsByType: [
-            { recordType: 'visit', _count: 8 },
-            { recordType: 'prescription', _count: 2 },
-            { recordType: 'imaging', _count: 1 },
-            { recordType: 'note', _count: 3 },
-            { recordType: 'surgery', _count: 1 },
-            { recordType: 'vaccination', _count: 1 },
-          ],
-        });
+        setError('Unable to load dashboard metrics.');
       } finally {
         setLoading(false);
       }
@@ -67,6 +46,10 @@ export default function ClinicianDashboard() {
             Welcome, Dr. {user?.clinician?.fullName || user?.email}. Here's your practice at a glance.
           </p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+        )}
 
         {/* KPI cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

@@ -33,7 +33,9 @@ export const documentsApi = {
     api.post(`/patients/${patientId}/documents`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
+  list: (patientId: string) => api.get(`/patients/${patientId}/documents`),
   get: (id: string) => api.get(`/documents/${id}`),
+  runOcr: (id: string) => api.post(`/documents/${id}/ocr`),
 };
 
 export const cliniciansApi = {
@@ -42,6 +44,7 @@ export const cliniciansApi = {
   addNote: (patientId: string, noteText: string) =>
     api.post(`/patients/${patientId}/notes`, { noteText }),
   getNotes: (patientId: string) => api.get(`/patients/${patientId}/notes`),
+  analytics: (id: string) => api.get(`/clinicians/${id}/analytics`),
 };
 
 export const adminApi = {

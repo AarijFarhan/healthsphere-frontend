@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { patientsApi, documentsApi } from '../../api/endpoints';
+import { documentsApi } from '../../api/endpoints';
 import { Upload, FileText, Clock, CheckCircle, XCircle, Loader2, Scan } from 'lucide-react';
 
 export default function PatientDocuments() {
@@ -11,76 +11,65 @@ export default function PatientDocuments() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragOver, setDragOver] = useState(false);
+  const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const patientId = user?.patient?.id || 'patient-1-id';
 
   const loadDocs = async () => {
     try {
-      const me = await patientsApi.get(user?.patient?.id || '');
-      // Since we don't have a direct endpoint, we'll simulate from the API client
-      // The documents are returned from the timeline/patient data
-      const res = await documentsApi.get(''); // Will need proper ID
-    } catch {}
+      const res = await documentsApi.list(patientId);
+      setDocuments(res.data || []);
+    } catch {
+      setError('Unable to load documents.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    // Simulate loading documents — in real app this would use the documentsApi
-    const mockDocs = [
-      { id: '1', fileName: 'old_prescription_2020.pdf', documentType: 'Prescription', uploadDate: '2024-07-10', ocrStatus: 'complete', extractedText: 'Prescription dated March 2020: Atenolol 50mg daily. Discontinued in 2022.', fileSize: 245760 },
-      { id: '2', fileName: 'ecg_report_may2023.pdf', documentType: 'Diagnostic Report', uploadDate: '2024-07-12', ocrStatus: 'complete', extractedText: 'ECG Report — May 2023: Normal sinus rhythm. Rate 72 bpm. No ST-T wave abnormalities.', fileSize: 512000 },
-      { id: '3', fileName: 'discharge_summary_2022.pdf', documentType: 'Discharge Summary', uploadDate: '2024-09-01', ocrStatus: 'processing', extractedText: null, fileSize: 1024000 },
-    ];
-    setDocuments(mockDocs);
-    setLoading(false);
+    loadDocs();
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
   }, []);
+
+  const pollDocument = (id: string) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await documentsApi.get(id);
+        const updated = res.data;
+        setDocuments((prev) => prev.map((doc) => (doc.id === id ? updated : doc)));
+        if (updated.ocrStatus !== 'processing') {
+          if (pollRef.current) clearInterval(pollRef.current);
+          pollRef.current = null;
+          setUploading(false);
+        }
+      } catch {
+        if (pollRef.current) clearInterval(pollRef.current);
+        pollRef.current = null;
+        setUploading(false);
+        setError('OCR status could not be checked.');
+      }
+    }, 1500);
+  };
 
   const handleUpload = async (file: File) => {
     setUploading(true);
-    setUploadProgress(0);
-
-    // Simulate progress
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev >= 90) {
-          clearInterval(interval);
-          return 90;
-        }
-        return prev + 10;
-      });
-    }, 300);
-
-    // Simulate upload + OCR
-    setTimeout(() => {
-      clearInterval(interval);
+    setUploadProgress(10);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await documentsApi.upload(patientId, formData);
       setUploadProgress(100);
-
-      const newDoc = {
-        id: Date.now().toString(),
-        fileName: file.name,
-        documentType: file.type.includes('pdf') ? 'PDF Document' : 'Image',
-        uploadDate: new Date().toISOString(),
-        ocrStatus: 'processing',
-        extractedText: null,
-        fileSize: file.size,
-      };
-      setDocuments((prev) => [newDoc, ...prev]);
-
-      // Simulate OCR completion
-      setTimeout(() => {
-        setDocuments((prev) =>
-          prev.map((d) =>
-            d.id === newDoc.id
-              ? {
-                  ...d,
-                  ocrStatus: 'complete',
-                  extractedText: `EXTRACTED TEXT — ${file.name}\n\nThis document was successfully digitized by HealthSphere OCR.\nDate processed: ${new Date().toLocaleDateString()}\nAll relevant medical data has been integrated into your unified health record.\n\nFor the complete original document, please refer to the uploaded file.`,
-                }
-              : d,
-          ),
-        );
-      }, 3000);
-
+      setDocuments((prev) => [res.data, ...prev]);
+      pollDocument(res.data.id);
+    } catch {
+      setError('Upload failed. Please try again.');
       setUploading(false);
-    }, 2000);
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -122,6 +111,10 @@ export default function PatientDocuments() {
           <h1 className="text-2xl font-bold text-gray-900">Documents & OCR</h1>
           <p className="text-sm text-gray-500 mt-1">Upload legacy medical records for digitization.</p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+        )}
 
         {/* Upload area */}
         <div
