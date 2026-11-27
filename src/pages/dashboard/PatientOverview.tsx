@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useTranslation } from 'react-i18next';
+import ErrorBoundary from '../../components/ErrorBoundary';
 
 // ── Rich mock data matching the seed ──
 const MOCK_PATIENT = {
@@ -51,8 +53,13 @@ const BP_TREND = [
 
 export default function PatientOverview() {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const patient = MOCK_PATIENT;
   const displayName = user?.patient?.fullName || patient.fullName;
+  const translatedBpTrend = BP_TREND.map((item, index) => ({
+    ...item,
+    date: `${t(`coverage.admin.months.${index}`)} 15`,
+  }));
 
   const cardVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -75,10 +82,10 @@ export default function PatientOverview() {
               {displayName[0]}
             </div>
             <div className="flex-1">
-              <h1 className="text-2xl font-bold">Welcome back, {displayName.split(' ')[0]} 👋</h1>
+              <h1 className="text-2xl font-bold">{t('pages.patientOverview.welcome', { name: displayName.split(' ')[0] })}</h1>
               <div className="flex flex-wrap gap-2 mt-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-xs"><Clock className="w-3 h-3" /> DOB: {new Date(patient.dob).toLocaleDateString()}</span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-xs">{patient.gender}</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-xs"><Clock className="w-3 h-3" /> {t('coverage.clinicianExtras.dob')} {new Date(patient.dob).toLocaleDateString(i18n.language.startsWith('ur') ? 'ur-PK' : 'en-US')}</span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-xs">{t('coverage.patientOverview.genderMale')}</span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-400/30 text-xs"><AlertTriangle className="w-3 h-3" /> {patient.bloodType}</span>
               </div>
             </div>
@@ -88,10 +95,10 @@ export default function PatientOverview() {
         {/* ── KPI cards ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'Conditions', value: patient.chronicConditions.length, icon: Activity, color: 'text-orange-600 bg-orange-50', link: null },
-            { label: 'Allergies', value: patient.allergies.length, icon: AlertTriangle, color: 'text-red-600 bg-red-50', link: null },
-            { label: 'Appointments', value: MOCK_APPOINTMENTS.filter((a) => a.status === 'confirmed').length, icon: Calendar, color: 'text-blue-600 bg-blue-50', link: '/dashboard/patient/appointments' },
-            { label: 'AI Insights', value: MOCK_INSIGHTS.length, icon: Brain, color: 'text-purple-600 bg-purple-50', link: '/dashboard/patient/insights' },
+            { label: t('pages.patientOverview.conditions'), value: patient.chronicConditions.length, icon: Activity, color: 'text-orange-600 bg-orange-50', link: null },
+            { label: t('pages.patientOverview.allergies'), value: patient.allergies.length, icon: AlertTriangle, color: 'text-red-600 bg-red-50', link: null },
+            { label: t('pages.patientOverview.appointments'), value: MOCK_APPOINTMENTS.filter((a) => a.status === 'confirmed').length, icon: Calendar, color: 'text-blue-600 bg-blue-50', link: '/dashboard/patient/appointments' },
+            { label: t('pages.patientOverview.aiInsights'), value: MOCK_INSIGHTS.length, icon: Brain, color: 'text-purple-600 bg-purple-50', link: '/dashboard/patient/insights' },
           ].map((stat, i) => (
             <motion.div key={i} custom={i} variants={cardVariants} initial="hidden" animate="visible" whileHover={{ y: -2 }} className="card">
               {stat.link ? (
@@ -113,13 +120,14 @@ export default function PatientOverview() {
 
         {/* ── Chart + Insights ── */}
         <div className="grid lg:grid-cols-3 gap-6">
+          <ErrorBoundary level="widget">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="lg:col-span-2 card">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-gray-900 flex items-center gap-2"><Activity className="w-5 h-5 text-teal-600" /> Blood Pressure Trend (12 months)</h2>
-              <Link to="/dashboard/patient/labs" className="text-xs text-teal-600 hover:underline">View all labs</Link>
+              <h2 className="font-semibold text-gray-900 flex items-center gap-2"><Activity className="w-5 h-5 text-teal-600" /> {t('pages.patientOverview.bpTrend')}</h2>
+              <Link to="/dashboard/patient/labs" className="text-xs text-teal-600 hover:underline">{t('pages.patientOverview.viewLabs')}</Link>
             </div>
             <ResponsiveContainer width="100%" height={240}>
-              <AreaChart data={BP_TREND}>
+              <AreaChart data={translatedBpTrend}>
                 <defs>
                   <linearGradient id="sysGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0F8B8D" stopOpacity={0.3} /><stop offset="95%" stopColor="#0F8B8D" stopOpacity={0} /></linearGradient>
                   <linearGradient id="diaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} /></linearGradient>
@@ -128,16 +136,17 @@ export default function PatientOverview() {
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                 <YAxis domain={[70, 160]} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="Systolic" stroke="#0F8B8D" strokeWidth={2} fill="url(#sysGrad)" name="Systolic" />
-                <Area type="monotone" dataKey="Diastolic" stroke="#6366f1" strokeWidth={2} fill="url(#diaGrad)" name="Diastolic" />
+                <Area type="monotone" dataKey="Systolic" stroke="#0F8B8D" strokeWidth={2} fill="url(#sysGrad)" name={t('coverage.patientOverview.systolic')} />
+                <Area type="monotone" dataKey="Diastolic" stroke="#6366f1" strokeWidth={2} fill="url(#diaGrad)" name={t('coverage.patientOverview.diastolic')} />
               </AreaChart>
             </ResponsiveContainer>
           </motion.div>
+          </ErrorBoundary>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="card">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-gray-900 flex items-center gap-2"><Brain className="w-5 h-5 text-purple-600" /> AI Insights</h2>
-              <Link to="/dashboard/patient/insights" className="text-xs text-teal-600 hover:underline">All ({MOCK_INSIGHTS.length})</Link>
+              <h2 className="font-semibold text-gray-900 flex items-center gap-2"><Brain className="w-5 h-5 text-purple-600" /> {t('pages.patientOverview.aiInsights')}</h2>
+              <Link to="/dashboard/patient/insights" className="text-xs text-teal-600 hover:underline">{t('common.all')} ({MOCK_INSIGHTS.length})</Link>
             </div>
             <div className="space-y-2">
               {MOCK_INSIGHTS.map((ins, i) => (
@@ -146,7 +155,7 @@ export default function PatientOverview() {
                     {ins.trendDirection === 'down' && ins.severity === 'positive' ? <TrendingDown className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
                     : ins.trendDirection === 'up' && ins.severity === 'warning' ? <TrendingUp className="w-4 h-4 text-orange-500 mt-0.5 shrink-0" />
                     : <Minus className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />}
-                    <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">{ins.insightText}</p>
+                    <p className="text-xs text-gray-700 leading-relaxed line-clamp-2">{t(`coverage.patientOverview.insights.${i}`)}</p>
                   </div>
                 </div>
               ))}
@@ -157,26 +166,26 @@ export default function PatientOverview() {
         {/* ── Conditions & Quick Actions ── */}
         <div className="grid sm:grid-cols-2 gap-6">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="card">
-            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Activity className="w-5 h-5 text-orange-600" /> Conditions & Allergies</h2>
+            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Activity className="w-5 h-5 text-orange-600" /> {t('pages.patientOverview.conditionsAllergies')}</h2>
             <div className="space-y-3">
               <div>
-                <div className="text-xs text-gray-500 mb-1">Chronic Conditions</div>
+                <div className="text-xs text-gray-500 mb-1">{t('pages.patientOverview.chronicConditions')}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {patient.chronicConditions.map((c: string, i: number) => (
-                    <span key={i} className="px-2.5 py-1 bg-orange-50 text-orange-700 rounded-full text-xs font-medium">{c}</span>
+                  {patient.chronicConditions.map((_: string, i: number) => (
+                    <span key={i} className="px-2.5 py-1 bg-orange-50 text-orange-700 rounded-full text-xs font-medium">{t(`coverage.patientOverview.conditions.${i}`)}</span>
                   ))}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Allergies</div>
+                <div className="text-xs text-gray-500 mb-1">{t('pages.patientOverview.allergies')}</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {patient.allergies.map((a: string, i: number) => (
-                    <span key={i} className="px-2.5 py-1 bg-red-50 text-red-700 rounded-full text-xs font-medium">{a}</span>
+                  {patient.allergies.map((_: string, i: number) => (
+                    <span key={i} className="px-2.5 py-1 bg-red-50 text-red-700 rounded-full text-xs font-medium">{t(`coverage.patientOverview.allergies.${i}`)}</span>
                   ))}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-gray-500 mb-1">Active Medications</div>
+                <div className="text-xs text-gray-500 mb-1">{t('pages.patientOverview.activeMedications')}</div>
                 <div className="flex flex-wrap gap-1.5">
                   {patient.medications.map((m: string, i: number) => (
                     <span key={i} className="px-2.5 py-1 bg-teal-50 text-teal-700 rounded-full text-xs font-medium">{m}</span>
@@ -187,15 +196,15 @@ export default function PatientOverview() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="card">
-            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Pill className="w-5 h-5 text-teal-600" /> Quick Actions</h2>
+            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Pill className="w-5 h-5 text-teal-600" /> {t('pages.patientOverview.quickActions')}</h2>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { label: 'AI Health Chat', link: '/dashboard/patient/chat', color: 'bg-purple-50 text-purple-700 hover:bg-purple-100' },
-                { label: 'Book Appointment', link: '/dashboard/patient/appointments', color: 'bg-blue-50 text-blue-700 hover:bg-blue-100' },
-                { label: 'Log Symptoms', link: '/dashboard/patient/symptoms', color: 'bg-orange-50 text-orange-700 hover:bg-orange-100' },
-                { label: 'Generate Report', link: '/dashboard/patient/reports', color: 'bg-green-50 text-green-700 hover:bg-green-100' },
-                { label: 'View Lab Trends', link: '/dashboard/patient/labs', color: 'bg-teal-50 text-teal-700 hover:bg-teal-100' },
-                { label: 'Medication Reminders', link: '/dashboard/patient/medications', color: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' },
+                { label: t('dashboardNav.aiHealthChat'), link: '/dashboard/patient/chat', color: 'bg-purple-50 text-purple-700 hover:bg-purple-100' },
+                { label: t('pages.patientOverview.bookAppointment'), link: '/dashboard/patient/appointments', color: 'bg-blue-50 text-blue-700 hover:bg-blue-100' },
+                { label: t('pages.patientOverview.logSymptoms'), link: '/dashboard/patient/symptoms', color: 'bg-orange-50 text-orange-700 hover:bg-orange-100' },
+                { label: t('pages.patientOverview.generateReport'), link: '/dashboard/patient/reports', color: 'bg-green-50 text-green-700 hover:bg-green-100' },
+                { label: t('pages.patientOverview.viewLabTrends'), link: '/dashboard/patient/labs', color: 'bg-teal-50 text-teal-700 hover:bg-teal-100' },
+                { label: t('pages.patientOverview.medicationReminders'), link: '/dashboard/patient/medications', color: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' },
               ].map((action, i) => (
                 <Link key={i} to={action.link} className={`${action.color} rounded-xl p-3 text-xs font-medium transition-colors flex items-center gap-1.5`}>
                   <ChevronRight className="w-3 h-3" /> {action.label}

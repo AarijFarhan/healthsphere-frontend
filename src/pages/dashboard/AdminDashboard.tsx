@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar, PieChart as RPie, Pie, Cell } from 'recharts';
+import { useTranslation } from 'react-i18next';
+import ErrorBoundary from '../../components/ErrorBoundary';
 
 const mockMetrics = {
   totalPatients: 12,
@@ -71,7 +73,20 @@ const recentActivity = [
 ];
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
+  const translatedUsageData = mockUsageData.map((item, index) => ({
+    ...item,
+    month: t(`coverage.admin.months.${index}`),
+  }));
+  const translatedRecordTypes = recordTypeData.map((item, index) => ({
+    ...item,
+    name: t(`coverage.admin.recordTypes.${index}`),
+  }));
+  const translatedAppointmentStatuses = appointmentStatusData.map((item, index) => ({
+    ...item,
+    name: t(`coverage.admin.appointmentStatuses.${index}`),
+  }));
 
   const refresh = () => {
     setRefreshing(true);
@@ -90,31 +105,31 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Server className="w-6 h-6 text-teal-600" /> Admin Dashboard
+              <Server className="w-6 h-6 text-teal-600" /> {t('pages.admin.title')}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Platform-wide analytics, KPIs, and system health.</p>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.admin.description')}</p>
           </div>
           <button onClick={refresh} className="btn-secondary text-sm flex items-center gap-2">
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> {t('common.refresh')}
           </button>
         </div>
 
         {/* KPI Row 1 */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
-            { label: 'Total Patients', v: mockMetrics.totalPatients, icon: Users, color: 'text-blue-600 bg-blue-50' },
-            { label: 'Clinicians', v: mockMetrics.totalClinicians, icon: Activity, color: 'text-teal-600 bg-teal-50' },
-            { label: 'Facilities', v: mockMetrics.totalFacilities, icon: Building, color: 'text-purple-600 bg-purple-50' },
-            { label: 'Medical Records', v: mockMetrics.totalRecords, icon: FileText, color: 'text-orange-600 bg-orange-50' },
-            { label: 'AI Insights', v: mockMetrics.totalInsights, icon: Brain, color: 'text-indigo-600 bg-indigo-50' },
-            { label: 'Uptime', v: mockMetrics.uptime, icon: Shield, color: 'text-green-600 bg-green-50', isStr: true },
+            { v: mockMetrics.totalPatients, icon: Users, color: 'text-blue-600 bg-blue-50' },
+            { v: mockMetrics.totalClinicians, icon: Activity, color: 'text-teal-600 bg-teal-50' },
+            { v: mockMetrics.totalFacilities, icon: Building, color: 'text-purple-600 bg-purple-50' },
+            { v: mockMetrics.totalRecords, icon: FileText, color: 'text-orange-600 bg-orange-50' },
+            { v: mockMetrics.totalInsights, icon: Brain, color: 'text-indigo-600 bg-indigo-50' },
+            { v: mockMetrics.uptime, icon: Shield, color: 'text-green-600 bg-green-50' },
           ].map((kpi, i) => (
             <motion.div key={i} custom={i} variants={cardVariants} initial="hidden" animate="visible" className="card !p-4">
               <div className={`w-8 h-8 ${kpi.color} rounded-lg flex items-center justify-center mb-2`}>
                 <kpi.icon className="w-4 h-4" />
               </div>
               <div className="text-xl font-bold text-gray-900">{(kpi as any).isStr ? kpi.v : kpi.v}</div>
-              <div className="text-xs text-gray-500">{kpi.label}</div>
+              <div className="text-xs text-gray-500">{t(`coverage.admin.kpiOne.${i}`)}</div>
             </motion.div>
           ))}
         </div>
@@ -122,10 +137,10 @@ export default function AdminDashboard() {
         {/* KPI Row 2 */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: 'Lab Results', v: mockMetrics.totalLabResults, icon: BarChart3 },
-            { label: 'Documents (OCR)', v: `${mockMetrics.ocrCompleted}/${mockMetrics.totalDocuments}`, icon: Upload },
-            { label: 'Appointments', v: mockMetrics.totalAppointments, icon: Calendar },
-            { label: 'Active Users (Month)', v: `${mockMetrics.activeUsersThisMonth}/${mockMetrics.totalUsers}`, icon: Zap },
+            { v: mockMetrics.totalLabResults, icon: BarChart3 },
+            { v: `${mockMetrics.ocrCompleted}/${mockMetrics.totalDocuments}`, icon: Upload },
+            { v: mockMetrics.totalAppointments, icon: Calendar },
+            { v: `${mockMetrics.activeUsersThisMonth}/${mockMetrics.totalUsers}`, icon: Zap },
           ].map((kpi, i) => (
             <motion.div key={i} custom={i + 6} variants={cardVariants} initial="hidden" animate="visible" className="card !p-4 flex items-center gap-4">
               <div className="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center">
@@ -133,21 +148,22 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <div className="text-xl font-bold text-gray-900">{kpi.v}</div>
-                <div className="text-xs text-gray-500">{kpi.label}</div>
+                <div className="text-xs text-gray-500">{t(`coverage.admin.kpiTwo.${i}`)}</div>
               </div>
             </motion.div>
           ))}
         </div>
 
         {/* Charts Row */}
+        <ErrorBoundary level="widget">
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Platform Growth */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card">
             <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-teal-600" /> Platform Growth (2024)
+              <TrendingUp className="w-5 h-5 text-teal-600" /> {t('coverage.admin.platformGrowth')}
             </h2>
             <ResponsiveContainer width="100%" height={260}>
-              <AreaChart data={mockUsageData}>
+              <AreaChart data={translatedUsageData}>
                 <defs>
                   <linearGradient id="patientsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0F8B8D" stopOpacity={0.3} /><stop offset="95%" stopColor="#0F8B8D" stopOpacity={0} /></linearGradient>
                   <linearGradient id="recordsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} /><stop offset="95%" stopColor="#6366f1" stopOpacity={0} /></linearGradient>
@@ -156,8 +172,8 @@ export default function AdminDashboard() {
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="patients" stroke="#0F8B8D" fill="url(#patientsGrad)" strokeWidth={2} name="Patients" />
-                <Area type="monotone" dataKey="records" stroke="#6366f1" fill="url(#recordsGrad)" strokeWidth={2} name="Records" />
+                <Area type="monotone" dataKey="patients" stroke="#0F8B8D" fill="url(#patientsGrad)" strokeWidth={2} name={t('coverage.admin.patients')} />
+                <Area type="monotone" dataKey="records" stroke="#6366f1" fill="url(#recordsGrad)" strokeWidth={2} name={t('coverage.admin.records')} />
               </AreaChart>
             </ResponsiveContainer>
           </motion.div>
@@ -165,19 +181,19 @@ export default function AdminDashboard() {
           {/* Record Type Distribution */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="card">
             <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <PieChart className="w-5 h-5 text-teal-600" /> Records by Type
+              <PieChart className="w-5 h-5 text-teal-600" /> {t('coverage.admin.recordsByType')}
             </h2>
             <div className="flex items-center gap-6">
               <ResponsiveContainer width="60%" height={240}>
                 <RPie>
-                  <Pie data={recordTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} innerRadius={45}>
-                    {recordTypeData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                  <Pie data={translatedRecordTypes} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} innerRadius={45}>
+                    {translatedRecordTypes.map((d, i) => <Cell key={i} fill={d.color} />)}
                   </Pie>
                   <Tooltip />
                 </RPie>
               </ResponsiveContainer>
               <div className="space-y-2">
-                {recordTypeData.map((d) => (
+                {translatedRecordTypes.map((d) => (
                   <div key={d.name} className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
                     <span className="text-gray-600">{d.name}: <strong>{d.value}</strong></span>
@@ -187,21 +203,22 @@ export default function AdminDashboard() {
             </div>
           </motion.div>
         </div>
+        </ErrorBoundary>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Appointments */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="card">
             <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-teal-600" /> Appointments
+              <Calendar className="w-5 h-5 text-teal-600" /> {t('coverage.admin.appointments')}
             </h2>
             <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={appointmentStatusData} layout="vertical">
+              <BarChart data={translatedAppointmentStatuses} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis type="number" tick={{ fontSize: 11 }} />
                 <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                  {appointmentStatusData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                  {translatedAppointmentStatuses.map((d, i) => <Cell key={i} fill={d.color} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -210,22 +227,15 @@ export default function AdminDashboard() {
           {/* System Health */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="card">
             <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Server className="w-5 h-5 text-teal-600" /> System Health
+              <Server className="w-5 h-5 text-teal-600" /> {t('coverage.admin.systemHealth')}
             </h2>
             <div className="space-y-3">
-              {[
-                { label: 'API Uptime', value: '99.97%', good: true },
-                { label: 'Database', value: 'Healthy', good: true },
-                { label: 'OCR Service', value: 'Operational', good: true },
-                { label: 'AI Engine', value: 'Operational', good: true },
-                { label: 'Cloudinary Storage', value: 'Connected', good: true },
-                { label: 'Last Backup', value: '2 hours ago', good: true },
-              ].map((item, i) => (
+              {Array.from({ length: 6 }, (_, i) => (
                 <div key={i} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-                  <span className="text-sm text-gray-600">{item.label}</span>
+                  <span className="text-sm text-gray-600">{t(`coverage.admin.healthLabels.${i}`)}</span>
                   <span className="flex items-center gap-1.5 text-sm">
-                    <CheckCircle className={`w-4 h-4 ${item.good ? 'text-green-500' : 'text-red-500'}`} />
-                    <span className="font-medium">{item.value}</span>
+                    <CheckCircle className="w-4 h-4 text-green-500" />
+                    <span className="font-medium">{t(`coverage.admin.healthValues.${i}`)}</span>
                   </span>
                 </div>
               ))}
@@ -235,7 +245,7 @@ export default function AdminDashboard() {
           {/* Recent Activity */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="card">
             <h2 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-teal-600" /> Recent Activity
+              <Clock className="w-5 h-5 text-teal-600" /> {t('coverage.admin.recentActivity')}
             </h2>
             <div className="space-y-3 max-h-64 overflow-y-auto">
               {recentActivity.map((act, i) => (
@@ -244,9 +254,9 @@ export default function AdminDashboard() {
                     <act.icon className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-gray-900 truncate">{act.action}</div>
-                    <div className="text-xs text-gray-500 truncate">{act.detail}</div>
-                    <div className="text-[10px] text-gray-400 mt-0.5">{act.time}</div>
+                    <div className="text-sm font-medium text-gray-900 truncate">{t(`coverage.admin.activity.${i}.action`)}</div>
+                    <div className="text-xs text-gray-500 truncate">{t(`coverage.admin.activity.${i}.detail`)}</div>
+                    <div className="text-[10px] text-gray-400 mt-0.5">{t(`coverage.admin.activity.${i}.time`)}</div>
                   </div>
                 </div>
               ))}

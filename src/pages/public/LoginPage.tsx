@@ -6,9 +6,12 @@ import {
   Mail, Lock, ArrowRight, CheckCircle, Sparkles
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from '../../components/LanguageSwitcher';
 
 export default function LoginPage() {
   const { login, loginDemo, isAuthenticated, user } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +29,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
-      setError('Please fill in all fields.');
+      setError(t('publicPages.login.fillFields'));
       return;
     }
     setError('');
@@ -35,7 +38,7 @@ export default function LoginPage() {
       const u = await login(email, password);
       navigate(`/dashboard/${u.role}`, { replace: true });
     } catch (err: any) {
-      setError(err?.message || 'Login failed.');
+      setError(err?.message || t('publicPages.login.failed'));
     } finally {
       setLoading(false);
     }
@@ -48,13 +51,16 @@ export default function LoginPage() {
       const u = await loginDemo(demoEmail);
       navigate(`/dashboard/${u.role}`, { replace: true });
     } catch {
-      setError('Demo login failed.');
+      setError(t('publicPages.login.demoFailed'));
       setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen flex bg-gray-50">
+      <div className="absolute right-4 top-4 z-10">
+        <LanguageSwitcher />
+      </div>
       {/* ── Left panel — branding ── */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-teal-600 to-teal-800 relative overflow-hidden">
         {/* Decorative shapes */}
@@ -73,11 +79,11 @@ export default function LoginPage() {
           </Link>
 
           <h1 className="text-4xl font-extrabold leading-tight mb-4">
-            Your Health Data,<br />
-            <span className="text-teal-200">Finally Unified</span>
+            {t('landing.titleStart')}<br />
+            <span className="text-teal-200">{t('landing.titleEmphasis')}</span>
           </h1>
           <p className="text-teal-100 text-lg mb-10 max-w-md leading-relaxed">
-            One platform for all your medical records, AI-powered insights, and secure data sharing across every facility you visit.
+            {t('publicPages.login.brandDescription')}
           </p>
 
           <div className="space-y-4">
@@ -127,7 +133,7 @@ export default function LoginPage() {
                 activeTab === 'login' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              Sign In
+              {t('publicPages.login.signIn')}
             </button>
             <button
               onClick={() => setActiveTab('register')}
@@ -135,17 +141,17 @@ export default function LoginPage() {
                 activeTab === 'register' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              Create Account
+              {t('publicPages.login.createAccount')}
             </button>
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            {activeTab === 'login' ? 'Welcome back' : 'Get started'}
+            {activeTab === 'login' ? t('publicPages.login.welcome') : t('publicPages.login.getStarted')}
           </h2>
           <p className="text-sm text-gray-500 mb-6">
             {activeTab === 'login'
-              ? 'Sign in to access your health dashboard.'
-              : 'Create your free account in under a minute.'}
+              ? t('publicPages.login.signInDescription')
+              : t('publicPages.login.createDescription')}
           </p>
 
           {/* Error */}
@@ -162,13 +168,13 @@ export default function LoginPage() {
           {/* Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email address</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="email"
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
-                  placeholder="you@example.com"
+                  placeholder={t('publicPages.login.emailPlaceholder')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -176,7 +182,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.password')}</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
@@ -202,7 +208,7 @@ export default function LoginPage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
               >
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Confirm Password</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.confirmPassword')}</label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
@@ -222,11 +228,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white" />
-                  <span>Please wait...</span>
+                  <span>{t('publicPages.login.pleaseWait')}</span>
                 </>
               ) : (
                 <>
-                  {activeTab === 'login' ? 'Sign In' : 'Create Account'}
+                  {activeTab === 'login' ? t('publicPages.login.signIn') : t('publicPages.login.createAccount')}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -239,7 +245,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-gray-200" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-gray-50 px-4 text-gray-400">or continue with demo</span>
+              <span className="bg-gray-50 px-4 text-gray-400">{t('publicPages.login.demoPrompt')}</span>
             </div>
           </div>
 
@@ -255,7 +261,7 @@ export default function LoginPage() {
               <div className="w-9 h-9 bg-blue-50 rounded-full flex items-center justify-center">
                 <User className="w-4 h-4 text-blue-600" />
               </div>
-              <span className="text-xs font-medium text-gray-700">Patient</span>
+              <span className="text-xs font-medium text-gray-700">{t('roles.patient')}</span>
             </motion.button>
 
             <motion.button
@@ -268,7 +274,7 @@ export default function LoginPage() {
               <div className="w-9 h-9 bg-purple-50 rounded-full flex items-center justify-center">
                 <Stethoscope className="w-4 h-4 text-purple-600" />
               </div>
-              <span className="text-xs font-medium text-gray-700">Clinician</span>
+              <span className="text-xs font-medium text-gray-700">{t('roles.clinician')}</span>
             </motion.button>
 
             <motion.button
@@ -281,12 +287,12 @@ export default function LoginPage() {
               <div className="w-9 h-9 bg-amber-50 rounded-full flex items-center justify-center">
                 <Shield className="w-4 h-4 text-amber-600" />
               </div>
-              <span className="text-xs font-medium text-gray-700">Admin</span>
+              <span className="text-xs font-medium text-gray-700">{t('roles.admin')}</span>
             </motion.button>
           </div>
 
           <p className="text-xs text-gray-400 text-center">
-            Demo password: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-teal-600 font-medium">demo123</code>
+            {t('publicPages.login.demoPasswordLabel')} <code className="bg-gray-100 px-1.5 py-0.5 rounded text-teal-600 font-medium">demo123</code>
           </p>
         </motion.div>
       </div>

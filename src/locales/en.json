@@ -1,0 +1,609 @@
+{
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "howItWorks": "How It Works",
+    "contact": "Contact",
+    "dashboard": "Dashboard",
+    "logout": "Log Out",
+    "login": "Log In",
+    "getStarted": "Get Started"
+  },
+  "dashboardNav": {
+    "overview": "Overview",
+    "dashboard": "Dashboard",
+    "aiHealthChat": "AI Health Chat",
+    "patients": "Patients",
+    "analytics": "Analytics",
+    "medications": "Medications",
+    "symptoms": "Symptoms",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "patientPortal": "Patient Portal",
+    "clinicianPortal": "Clinician Portal",
+    "adminPanel": "Admin Panel",
+    "signOut": "Sign Out"
+  },
+  "errors": {
+    "pageTitle": "This page ran into a problem",
+    "sectionTitle": "This section is temporarily unavailable",
+    "description": "Your other pages and information are safe. Please try again.",
+    "tryAgain": "Try again"
+  },
+  "loading": {
+    "label": "Loading...",
+    "content": "Loading content"
+  },
+  "common": {
+    "refresh": "Refresh",
+    "all": "All",
+    "save": "Save Changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "close": "Close",
+    "downloadPdf": "Download PDF",
+    "shareWithClinician": "Share with Clinician",
+    "noNotifications": "No notifications yet.",
+    "markAllRead": "Mark All as Read",
+    "send": "Send Message",
+    "sending": "Sending...",
+    "tryAgain": "Try again"
+  },
+  "roles": {
+    "patient": "Patient",
+    "clinician": "Clinician",
+    "admin": "Administrator"
+  },
+  "footer": {
+    "product": "Product",
+    "pricing": "Pricing",
+    "security": "Security",
+    "apiDocs": "API Docs",
+    "company": "Company",
+    "about": "About Us",
+    "careers": "Careers",
+    "blog": "Blog",
+    "stayUpdated": "Stay Updated",
+    "newsletterDescription": "Get the latest on healthtech and platform updates.",
+    "subscribed": "Subscribed successfully! (demo)",
+    "emailPlaceholder": "your@email.com",
+    "copyright": "© 2024 HealthSphere. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "hipaa": "HIPAA Compliance"
+  },
+  "pages": {
+    "patientOverview": {
+      "welcome": "Welcome back, {{name}} 👋",
+      "conditions": "Conditions",
+      "allergies": "Allergies",
+      "appointments": "Appointments",
+      "aiInsights": "AI Insights",
+      "bpTrend": "Blood Pressure Trend (12 months)",
+      "viewLabs": "View all labs",
+      "conditionsAllergies": "Conditions & Allergies",
+      "chronicConditions": "Chronic Conditions",
+      "activeMedications": "Active Medications",
+      "quickActions": "Quick Actions",
+      "bookAppointment": "Book Appointment",
+      "logSymptoms": "Log Symptoms",
+      "generateReport": "Generate Report",
+      "viewLabTrends": "View Lab Trends",
+      "medicationReminders": "Medication Reminders"
+    },
+    "timeline": {
+      "title": "Medical Timeline",
+      "description": "Your complete medical narrative across all facilities."
+    },
+    "labs": {
+      "title": "Lab Results",
+      "description": "Track your health metrics over time.",
+      "allMetrics": "All Metrics",
+      "last3Months": "Last 3 months",
+      "last6Months": "Last 6 months",
+      "lastYear": "Last year"
+    },
+    "insights": {
+      "title": "AI Health Insights",
+      "description": "Machine-generated analysis of your health trends and patterns.",
+      "analyzing": "Analyzing...",
+      "generate": "Generate New Insights"
+    },
+    "documents": {
+      "title": "Documents & OCR",
+      "description": "Upload legacy medical records for digitization.",
+      "loadingError": "Unable to load documents.",
+      "uploadError": "Upload failed. Please try again.",
+      "ocrError": "OCR status could not be checked."
+    },
+    "appointments": {
+      "title": "Appointments",
+      "description": "Manage your healthcare appointments.",
+      "book": "Book Appointment"
+    },
+    "clinicianPatients": {
+      "title": "Patients",
+      "back": "Back to patient list",
+      "description": "Search, sort, and manage your patient roster.",
+      "search": "Search by patient name...",
+      "mostRecent": "Most Recent",
+      "nameAZ": "Name A–Z",
+      "recentHistory": "Recent Medical History",
+      "yourNotes": "Your Notes",
+      "notesPlaceholder": "Add clinical notes...",
+      "saveNote": "Save Note",
+      "empty": "No patients found."
+    },
+    "clinicianDashboard": {
+      "loadError": "Unable to load dashboard metrics.",
+      "title": "Clinician Dashboard",
+      "description": "Welcome, Dr. {{name}}. Here's your practice at a glance.",
+      "totalPatients": "Total Patients",
+      "medicalRecords": "Medical Records",
+      "aiInsights": "AI Insights Generated",
+      "ocrDigitized": "OCR Digitized",
+      "recordsByType": "Records by Type",
+      "appointmentsByStatus": "Appointments by Status"
+    },
+    "analytics": {
+      "title": "Diagnostic Analytics",
+      "description": "Efficiency metrics and patient volume trends.",
+      "avgTimeToDiagnosis": "Avg Time to Diagnosis",
+      "redundantTestsReduced": "Redundant Tests Reduced",
+      "monthlyPatientVolume": "Monthly Patient Volume",
+      "aiAssistedDiagnoses": "AI-Assisted Diagnoses",
+      "patientVolumeDiagnoses": "Patient Volume & Diagnoses"
+    },
+    "admin": {
+      "title": "Admin Dashboard",
+      "description": "Platform-wide analytics, KPIs, and system health."
+    },
+    "chat": {
+      "title": "AI Health Assistant",
+      "description": "Powered by advanced medical AI — ask anything about your health",
+      "clear": "Clear Chat",
+      "thinking": "Thinking...",
+      "suggested": "Suggested questions:",
+      "inputPlaceholder": "Ask about your health, medications, symptoms...",
+      "disclaimer": "HealthSphere AI is an assistive tool — not a substitute for professional medical advice."
+    },
+    "medications": {
+      "title": "Medications",
+      "description": "Manage your medication reminders and check for interactions.",
+      "addReminder": "Add Reminder",
+      "interactionChecker": "Drug Interaction Checker",
+      "checkInteractions": "Check Interactions",
+      "checking": "Checking..."
+    },
+    "symptoms": {
+      "title": "Symptom Tracker",
+      "description": "Log your symptoms and get AI-powered pattern analysis.",
+      "analyze": "Analyze Patterns",
+      "log": "Log Symptom",
+      "analysis": "AI Pattern Analysis",
+      "totalLogs": "Total Logs",
+      "averageSeverity": "Avg Severity",
+      "uniqueSymptoms": "Unique Symptoms",
+      "topSymptoms": "Top Reported Symptoms"
+    },
+    "reports": {
+      "title": "Health Reports",
+      "description": "AI-generated reports based on your complete medical history.",
+      "generate": "Generate New Report",
+      "history": "Report History",
+      "generating": "Generating AI report... This may take a moment."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "unread": "{{count}} unread notifications"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Manage your profile and data sharing preferences.",
+      "saved": "Settings saved successfully.",
+      "profile": "Profile Information",
+      "fullName": "Full Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "role": "Role",
+      "permissions": "Data Sharing Permissions",
+      "permissionsDescription": "Control which facilities can access your medical records. Changes take effect immediately."
+    }
+  },
+  "publicPages": {
+    "login": {
+      "welcome": "Welcome back",
+      "getStarted": "Get started",
+      "signIn": "Sign In",
+      "createAccount": "Create Account",
+      "signInDescription": "Sign in to access your health dashboard.",
+      "createDescription": "Create your free account in under a minute.",
+      "fillFields": "Please fill in all fields.",
+      "failed": "Login failed.",
+      "demoFailed": "Demo login failed.",
+      "brandDescription": "One platform for all your medical records, AI-powered insights, and secure data sharing across every facility you visit.",
+      "email": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "pleaseWait": "Please wait...",
+      "demoPrompt": "or continue with demo",
+      "emailPlaceholder": "you@example.com",
+      "demoPasswordLabel": "Demo password:"
+    },
+    "features": {
+      "eyebrow": "Platform Features",
+      "title": "Everything Modern Healthcare Needs",
+      "description": "From data ingestion to AI-powered insights — HealthSphere provides a complete toolkit for unified health intelligence.",
+      "dataFlow": "Data Flow:"
+    },
+    "about": {
+      "eyebrow": "About HealthSphere",
+      "mission": "Our Mission",
+      "missionDescription": "To transform fragmented healthcare data into a unified, intelligent narrative — empowering patients with clarity and clinicians with context, everywhere.",
+      "problem": "Problem",
+      "problemDescription": "Medical information is fragmented across hospitals, labs, and clinics, making it difficult to see the full picture.",
+      "solution": "Solution",
+      "solutionDescription": "HealthSphere brings records together and uses AI to turn them into a clear, connected health story.",
+      "impact": "Impact",
+      "impactDescription": "Patients gain control and clinicians gain context for more informed, coordinated care.",
+      "team": "Meet the Team",
+      "teamDescription": "The engineers and researchers behind HealthSphere."
+    },
+    "howItWorks": {
+      "eyebrow": "Pipeline Architecture",
+      "title": "How HealthSphere Works",
+      "description": "A four-stage pipeline that transforms fragmented medical data into actionable intelligence.",
+      "stage": "Pipeline Stage {{current}} of 4"
+    },
+    "contact": {
+      "eyebrow": "Get In Touch",
+      "title": "Contact Us",
+      "description": "Interested in HealthSphere for your organization? We'd love to hear from you.",
+      "messageSent": "Message Sent!",
+      "sentDescription": "Thank you for reaching out. Our team will get back to you within 24 hours.",
+      "sendAnother": "Send Another Message",
+      "nameRequired": "Name is required",
+      "emailRequired": "Email is required",
+      "invalidEmail": "Invalid email address",
+      "organizationRequired": "Organization is required",
+      "messageRequired": "Message is required",
+      "messageMinLength": "Message must be at least 10 characters",
+      "fullName": "Full Name",
+      "organization": "Organization",
+      "message": "Message"
+    }
+  },
+  "landing": {
+    "eyebrow": "Unified Health Intelligence Platform",
+    "titleStart": "Your Health Data,",
+    "titleEmphasis": "Finally Unified",
+    "description": "HealthSphere centralizes fragmented patient records from hospitals, labs, and clinics into one continuous, intelligent medical narrative — powered by AI.",
+    "getStarted": "Get Started",
+    "bookDemo": "Book a Demo"
+  },
+  "coverage": {
+    "landing": {
+      "noCard": "No credit card required",
+      "freeDemo": "Free demo account",
+      "patient": "Patient: Ahmed Khan",
+      "bpTrend": "BP Trend",
+      "bpChange": "↓ 12% over 6 months",
+      "aiInsight": "AI Insight",
+      "cholesterol": "Cholesterol improving",
+      "ocrComplete": "OCR Complete",
+      "docsDigitized": "3 legacy docs digitized",
+      "problemTitle": "The Problem with Fragmented Health Data",
+      "problemDescription": "Today's healthcare data lives in silos — different systems, formats, and facilities that don't talk to each other.",
+      "solutionTitle": "One Platform, Complete Visibility",
+      "solutionDescription": "HealthSphere brings it all together — structured data, scans, lab results, and AI-powered insights in a single, secure dashboard.",
+      "howTitle": "How HealthSphere Works",
+      "howDescription": "Four stages from raw data to actionable intelligence.",
+      "featuresTitle": "Everything You Need",
+      "featuresDescription": "A comprehensive suite of tools designed for modern healthcare delivery.",
+      "trustedTitle": "Trusted by Healthcare Providers",
+      "pricingTitle": "Simple, Transparent Pricing",
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "save10": "(Save 10%)",
+      "mostPopular": "Most Popular",
+      "perMonth": "/month",
+      "getStarted": "Get Started",
+      "ctaTitle": "Ready to Unify Your Health Data?",
+      "ctaDescription": "Join the healthcare providers already using HealthSphere to deliver faster, smarter patient care.",
+      "startDemo": "Start Free Demo",
+      "sales": "Talk to Sales",
+      "problems": [
+        { "title": "Fragmented Records", "description": "Patient data scattered across hospitals, labs, and clinics — no single source of truth." },
+        { "title": "Redundant Testing", "description": "Lack of shared records leads to duplicate tests, wasting time and healthcare resources." },
+        { "title": "Delayed Decisions", "description": "Critical medical history takes hours or days to compile, delaying treatment decisions." },
+        { "title": "Limited Engagement", "description": "Patients lack visibility into their own health data, reducing care plan adherence." }
+      ],
+      "solutionSteps": [
+        { "title": "Integrate", "description": "Connect all data sources" },
+        { "title": "Analyze", "description": "AI surfaces insights" },
+        { "title": "Digitize", "description": "OCR for legacy records" },
+        { "title": "Secure", "description": "Enterprise-grade security" }
+      ],
+      "pipelineSteps": [
+        { "title": "Data Ingestion", "description": "Connectors pull structured, unstructured, and imaging data from connected facilities via HL7/FHIR APIs." },
+        { "title": "Processing", "description": "Data is normalized, deduplicated, and enriched with metadata — OCR extracts text from legacy scans." },
+        { "title": "AI Analysis", "description": "Models analyze trends, flag anomalies, and generate natural-language insights for patients and clinicians." },
+        { "title": "Visualization", "description": "Unified timeline, trend charts, and dashboards deliver actionable intelligence at a glance." }
+      ],
+      "features": [
+        { "title": "Multi-Source Integration", "description": "Seamlessly connect data from hospitals, labs, clinics, and wearable devices into one unified profile." },
+        { "title": "AI-Powered Analytics", "description": "Machine learning models surface trends, flag anomalies, and generate plain-language health insights." },
+        { "title": "OCR Legacy Digitization", "description": "Upload old prescriptions, reports, and scans — our OCR engine digitizes them into structured data." },
+        { "title": "Secure Cloud Storage", "description": "HIPAA-compliant, encrypted storage with role-based access controls and audit logging." },
+        { "title": "Trend Monitoring", "description": "Visualize lab results over time with interactive charts — spot trends before they become problems." },
+        { "title": "Privacy-First Design", "description": "Granular data-sharing consents per facility, giving patients full control of their medical data." }
+      ],
+      "stats": ["Faster Diagnostics", "Sources Unified", "Platform Uptime", "Records Digitized"],
+      "testimonials": [
+        { "role": "500+ bed tertiary care", "quote": "HealthSphere reduced our diagnostic turnaround time by 40%. Our clinicians now have instant access to complete patient histories." },
+        { "role": "Multi-specialty hospital", "quote": "The OCR digitization feature alone saved us months of manual data entry. Legacy records are now searchable in seconds." },
+        { "role": "Reference laboratory", "quote": "Integrating lab results directly into the unified timeline has transformed how our referring physicians view patient data." }
+      ],
+      "plans": [
+        { "name": "Clinic", "features": ["Up to 5 clinicians", "1,000 patient records", "Basic AI insights", "Email support", "Standard security"] },
+        { "name": "Hospital", "features": ["Unlimited clinicians", "50,000 patient records", "Advanced AI analytics", "Priority support", "OCR digitization", "Custom integrations"] },
+        { "name": "Enterprise", "features": ["Everything in Hospital", "Unlimited records", "Dedicated account manager", "On-premise deployment option", "Custom AI model training", "SLA guarantee", "24/7 phone support"] }
+      ]
+    },
+    "features": [
+      { "title": "Multi-Source Data Integration", "short": "Connect hospitals, labs, clinics, and wearables automatically.", "detail": "HealthSphere connects to any healthcare data source via HL7 FHIR, DICOM, and custom APIs. Patient records from hospitals merge seamlessly with lab results to create one unified timeline. Our integration layer handles structured EHR data, clinical notes, and medical imaging.", "preview": "Hospitals → Labs → Clinics → Wearables → All synced in real time." },
+      { "title": "AI-Powered Health Insights", "short": "Machine learning surfaces trends and generates plain-language summaries.", "detail": "Our AI engine analyzes longitudinal patient data to detect patterns, flag trending lab values, identify gaps in care, and generate natural-language summaries for patients and clinicians.", "preview": "ML models → Trend analysis → Plain-language insights → Actionable alerts." },
+      { "title": "OCR Legacy Record Digitization", "short": "Turn old prescriptions and reports into searchable, structured data.", "detail": "Upload PDFs, scanned images, or photos of medical documents. Our OCR engine extracts medication names, dosages, test values, dates, and physician signatures, then integrates the data into the patient timeline.", "preview": "Upload → OCR Processing → Field Extraction → Timeline Integration." },
+      { "title": "Enterprise-Grade Security", "short": "HIPAA-compliant encryption with full audit logging.", "detail": "Data is encrypted at rest and in transit. Role-based access control limits what clinicians can see, every access is logged, and patients control which facilities can access their records.", "preview": "Encryption → RBAC → Audit Logs → Patient Consent Controls → Compliance." },
+      { "title": "Trend Visualization & Monitoring", "short": "Interactive charts for lab results, vitals, and chronic conditions.", "detail": "Interactive visualizations help patients and clinicians filter by date range, compare metrics, spot trends, and receive alerts for values outside reference ranges.", "preview": "Lab data → Interactive charts → Trend calculation → Alert generation." },
+      { "title": "Data Sharing & Consent Management", "short": "Patients control exactly which facilities can see their data.", "detail": "The consent dashboard lists connected facilities with simple controls. Patients can grant or deny access, review changes, and allow temporary emergency access.", "preview": "Facility list → Toggle sharing → Audit trail → Emergency overrides." }
+    ],
+    "howStages": [
+      { "title": "Data Ingestion", "description": "HealthSphere connects to hospitals, labs, clinics, and wearable devices through HL7 FHIR APIs, DICOM imaging protocols, and custom ETL pipelines. Structured EHR data, clinical notes, and medical imaging are brought into one secure pipeline.", "sampleTitle": "Sample Ingested Record" },
+      { "title": "Processing & Normalization", "description": "Raw data is cleaned, deduplicated, and normalized to a common schema. OCR extracts text from scanned documents, while NLP parses unstructured clinical notes into structured fields.", "sampleTitle": "Processed Record" },
+      { "title": "AI Analysis", "description": "Machine-learning services analyze trends, detect anomalies, and assess risk. AI generates natural-language insights and flags patients who may need intervention.", "sampleTitle": "Generated AI Insight" },
+      { "title": "Visualization & Delivery", "description": "Unified timelines, interactive charts, and role-based dashboards deliver insights to patients, clinicians, and administrators. Real-time updates notify users about new results and appointment changes.", "sampleTitle": "Dashboard View" }
+    ],
+    "about": {
+      "builtWith": "Built with React, NestJS, PostgreSQL, Python AI/ML, and deployed on AWS/Azure",
+      "team": [
+        { "role": "Project Lead & Full-Stack Architect", "bio": "Oversees the HealthSphere architecture and integration of frontend, backend, and AI components." },
+        { "role": "AI/ML Engineer & Data Scientist", "bio": "Designs machine-learning pipelines for trend analysis, anomaly detection, and health insights." },
+        { "role": "Backend Engineer & API Designer", "bio": "Builds the REST API, database schema, and secure data-ingestion pipelines." },
+        { "role": "Frontend Developer & UX Designer", "bio": "Creates the responsive interface, dashboards, and visualizations for accessible health data." },
+        { "role": "DevOps & Security Engineer", "bio": "Manages cloud infrastructure, delivery pipelines, compliance, availability, and security." }
+      ]
+    },
+    "contact": {
+      "email": "Email",
+      "phone": "Phone",
+      "office": "Office",
+      "namePlaceholder": "Dr. Ahmed Khan",
+      "emailPlaceholder": "you@hospital.com",
+      "organizationPlaceholder": "Karachi General Hospital",
+      "messagePlaceholder": "Tell us about your needs..."
+    },
+    "chat": {
+      "suggested": "Suggested questions:",
+      "thinking": "Thinking...",
+      "placeholder": "Ask about your health, medications, symptoms...",
+      "defaultName": "there",
+      "welcome": "👋 Hi {{name}}! I'm your HealthSphere AI assistant. I can help you:\n\n• 📊 Analyze lab results and track trends\n• 💊 Answer medication questions\n• 🩺 Discuss symptoms and suggest next steps\n• 📋 Summarize medical history\n• 🔬 Explain medical terms in plain language\n\nWhat would you like to know?",
+      "cleared": "Chat cleared! How can I help you today?",
+      "disclaimer": "⚠️ HealthSphere AI is an assistive tool — not a substitute for professional medical advice.",
+      "prompts": [
+        "Summarize my recent lab results",
+        "What are common side effects of my medications?",
+        "I've been having headaches lately",
+        "Explain my chronic conditions in simple terms",
+        "What preventive screenings should I consider?",
+        "Generate my health summary"
+      ],
+      "answers": {
+        "labs": "📊 **Your Lab Results at a Glance**\n\nBased on your recent labs:\n\n• **HbA1c**: 6.5% — Improved from 7.5% over 8 months ✅\n• **Total Cholesterol**: 178 mg/dL — Within healthy range (<200) ✅\n• **Fasting Glucose**: 120 mg/dL — Trending down, but still above target of 100 ⚠️\n• **Blood Pressure**: 130/85 mmHg — Improved from 145/90, nearing target ✅\n\n**Key Takeaway**: Your metabolic health is improving steadily. Continue your current regimen and follow up as scheduled.\n\nWould you like me to analyze any specific lab value in detail?",
+        "medications": "💊 **Medication Analysis**\n\nYour current medications:\n\n• **Lisinopril 10mg** (ACE inhibitor) — For hypertension. Common side effects include dry cough and dizziness. Take in the morning.\n\n• **Metformin 500mg** (Biguanide) — For diabetes. Take with meals to reduce stomach upset. Rare but serious: lactic acidosis.\n\n• **Amlodipine 5mg** (Calcium channel blocker) — For hypertension. May cause ankle swelling.\n\n⚠️ **Important**: Always consult your doctor before changing medication. Would you like me to check for potential interactions?",
+        "symptoms": "🩺 **Symptom Assessment**\n\nI understand you're experiencing symptoms. I can't provide a diagnosis, but here is some general information:\n\n• With a history of **hypertension**, headaches may be related to blood-pressure changes\n• Your last recorded BP was 130/85\n• Other possible causes include stress, dehydration, or eye strain\n\n**Suggested Actions**:\n1. Log symptoms using the Symptom Tracker\n2. Check your BP if you have a home monitor\n3. If headaches persist for more than 3 days or are severe, schedule an appointment\n\n⚠️ Seek emergency care for a sudden severe headache, confusion, vision changes, or chest pain.",
+        "summary": "📋 **Health Summary**\n\n**Profile**: Male, 40 years old, Blood Type B+\n\n**Chronic Conditions**:\n• Hypertension (since 2020)\n• Type 2 Diabetes (since 2021)\n\n**Key Trends (8-month view)**:\n• HbA1c: 7.5% → 6.5% (improving ✅)\n• Cholesterol: 210 → 178 (healthy range ✅)\n• BP: 145/90 → 130/85 (near target ✅)\n\n**Active Medications**: Lisinopril, Metformin, Amlodipine\n\n**Upcoming**: Cardiology follow-up scheduled\n\n**AI Risk Assessment**: Moderate cardiovascular risk related to hypertension and diabetes. Current treatment is managing these conditions.\n\nWould you like me to generate a detailed health report?",
+        "diet": "🥗 **Dietary Recommendations**\n\nFor hypertension and diabetes, general healthy choices may include:\n\n• **Reduce sodium** — aim for less than 2,300 mg/day and limit processed foods\n• **Choose high-fiber carbohydrates** — whole grains and vegetables\n• **Choose heart-healthy fats** — olive oil, avocados, and nuts\n• The **DASH eating plan** may help manage blood pressure\n\n**Foods to consider**:\n✅ Leafy greens\n✅ Berries\n✅ Fatty fish\n✅ Nuts and seeds\n\nAsk your clinician for advice tailored to your health needs.",
+        "default": "🤖 I can help with:\n\n• 📊 Understanding lab results and trends\n• 💊 Medication information and reminders\n• 🩺 General symptom information (with appropriate disclaimers)\n• 📋 Health summaries and reports\n• 🥗 Lifestyle and dietary information\n• 🔬 Explaining medical terminology\n\nCould you be more specific about what you would like to know?"
+      }
+    },
+    "medications": {
+      "addTitle": "Add Medication Reminder",
+      "namePlaceholder": "Medication name (e.g., Lisinopril 10mg)",
+      "dosagePlaceholder": "Dosage (e.g., 1 tablet)",
+      "notesPlaceholder": "Notes (optional)",
+      "daily": "Daily",
+      "twiceDaily": "Twice Daily",
+      "weekly": "Weekly",
+      "asNeeded": "As Needed",
+      "frequency": {
+        "daily": "Daily",
+        "twice_daily": "Twice Daily",
+        "weekly": "Weekly",
+        "as_needed": "As Needed"
+      },
+      "sampleNotes": ["Take with food", "Take with meals", "May cause mild ankle swelling"],
+      "moderate": "Moderate",
+      "risk": "{{severity}} risk"
+    },
+    "appointments": {
+      "bookTitle": "Book Appointment",
+      "clinician": "Clinician",
+      "selectClinician": "Select a clinician...",
+      "dateTime": "Date & Time",
+      "reason": "Reason",
+      "reasonPlaceholder": "e.g., Quarterly check-up",
+      "notes": "Notes",
+      "notesPlaceholder": "Any special instructions...",
+      "booking": "Booking...",
+      "confirm": "Confirm Booking",
+      "booked": "Appointment booked successfully!",
+      "empty": "No appointments found.",
+      "bookFirst": "Book your first appointment",
+      "cancel": "Cancel",
+      "cardiology": "Cardiology",
+      "endocrinology": "Endocrinology",
+      "status": {
+        "confirmed": "Confirmed",
+        "requested": "Requested",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "symptoms": {
+      "aiSummary": "AI Summary",
+      "severity": "Severity: {{value}}/10",
+      "duration": "Duration: {{value}}",
+      "empty": "No symptoms logged yet.",
+      "logFirst": "Log your first symptom",
+      "logTitle": "Log New Symptom",
+      "symptomsPlaceholder": "Symptoms (comma-separated)",
+      "durationPlaceholder": "Duration (e.g., 2 hours, 3 days)",
+      "notesPlaceholder": "Notes (optional)",
+      "logButton": "Log Symptom"
+    },
+    "labs": {
+      "emptyFilter": "No data for the selected filters.",
+      "test": "Test",
+      "value": "Value",
+      "range": "Reference Range",
+      "date": "Date",
+      "facility": "Facility",
+      "status": "Status",
+      "abnormal": "Abnormal",
+      "normal": "Normal",
+      "empty": "No lab results found."
+    },
+    "empty": {
+      "timeline": "No medical records found.",
+      "insights": "No insights generated yet.",
+      "appointments": "No appointments found."
+    },
+    "documents": {
+      "uploading": "Uploading & Processing...",
+      "uploaded": "Uploaded {{date}}"
+    },
+    "reports": {
+      "options": [
+        { "label": "Comprehensive", "description": "Full health overview" },
+        { "label": "Lab Summary", "description": "Lab trends & analysis" },
+        { "label": "Risk Profile", "description": "Disease risk assessment" },
+        { "label": "Meds Review", "description": "Medication analysis" }
+      ],
+      "initial": [
+        { "title": "Comprehensive Health Report", "summary": "Overall health is improving with positive trends in all key metrics." },
+        { "title": "Lab Results Summary", "summary": "HbA1c and cholesterol trending favorably. Continue current management." }
+      ],
+      "generatedTitle": "{{type}} Report",
+      "summaries": {
+        "comprehensive": "Your overall health is showing positive trends. All key metrics — HbA1c, blood pressure, and cholesterol — have improved over the past 8 months. Continue current treatment plan.",
+        "lab": "HbA1c: 6.5% (improving). Total Cholesterol: 178 mg/dL (within range). Blood Pressure: 130/85 mmHg (near target). Fasting Glucose: 120 mg/dL (above target, trending down).",
+        "risk": "Cardiovascular risk: Moderate (0.45). Diabetic complications risk: Moderate (0.35). Both trending downward with current management.",
+        "medication": "Current medications reviewed. No significant interactions detected. All doses appropriate for your profile."
+      }
+    },
+    "notifications": [
+      { "title": "🔬 New Lab Results Available", "body": "Your November comprehensive panel results are ready. HbA1c: 6.5%, Cholesterol: 178. View your trends." },
+      { "title": "📅 Appointment Reminder", "body": "Cardiology follow-up with Dr. Sarah Williams on Jan 15 at 10:00 AM. Bring your blood pressure log." },
+      { "title": "🧠 New AI Insight Generated", "body": "HealthSphere AI has detected a positive trend: your cholesterol has decreased 19% over 12 months." },
+      { "title": "📄 OCR Processing Complete", "body": "Your stress test report (Oct 2024) has been digitized. All extracted data added to your timeline." },
+      { "title": "⚠️ Medication Refill Due", "body": "Lisinopril 10mg — refill due in 5 days. Contact Medicare Pharmacy or request a prescription renewal." },
+      { "title": "🏥 Data Sharing Updated", "body": "Ziauddin Hospital now has access to your shared records. Manage permissions in Settings." },
+      { "title": "🩺 Preventive Care Reminder", "body": "Based on your profile, consider scheduling an annual diabetic eye exam (retinopathy screening)." }
+    ],
+    "medicationInteractions": {
+      "description": "NSAIDs may reduce the antihypertensive effect of ACE inhibitors.",
+      "warning": "No other significant interactions detected among current medications."
+    },
+    "admin": {
+      "kpiOne": ["Total Patients", "Clinicians", "Facilities", "Medical Records", "AI Insights", "Uptime"],
+      "kpiTwo": ["Lab Results", "Documents (OCR)", "Appointments", "Active Users (Month)"],
+      "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "recordTypes": ["Visits", "Lab Reports", "Prescriptions", "Imaging", "Notes", "Other"],
+      "appointmentStatuses": ["Confirmed", "Requested", "Completed", "Cancelled"],
+      "platformGrowth": "Platform Growth (2024)",
+      "patients": "Patients",
+      "records": "Records",
+      "recordsByType": "Records by Type",
+      "appointments": "Appointments",
+      "systemHealth": "System Health",
+      "healthLabels": ["API Uptime", "Database", "OCR Service", "AI Engine", "Cloudinary Storage", "Last Backup"],
+      "healthValues": ["99.97%", "Healthy", "Operational", "Operational", "Connected", "2 hours ago"],
+      "recentActivity": "Recent Activity",
+      "activity": [
+        { "action": "New patient registered", "detail": "Sana Tariq joined HealthSphere", "time": "2 hours ago" },
+        { "action": "AI Insight generated", "detail": "25th insight created for Ahmed Khan", "time": "3 hours ago" },
+        { "action": "Document uploaded", "detail": "Stress test report digitized via OCR", "time": "5 hours ago" },
+        { "action": "Appointment confirmed", "detail": "Bilal Mahmood — Migraine follow-up Feb 15", "time": "8 hours ago" },
+        { "action": "Lab results uploaded", "detail": "Ahmed Khan — November CMP panel", "time": "1 day ago" },
+        { "action": "Clinician note added", "detail": "Dr. Williams — ER chest pain follow-up note", "time": "1 day ago" },
+        { "action": "Risk assessment completed", "detail": "CVD and CKD assessments for Ahmed Khan", "time": "2 days ago" },
+        { "action": "Data consent updated", "detail": "Nadia Sheikh granted access to Chughtai Lab", "time": "2 days ago" }
+      ]
+    },
+    "symptomsExtras": {
+      "generating": "Generating...",
+      "firstInsights": "Generate my first insights"
+    },
+    "documentsExtras": {
+      "drop": "Drag & drop a file here, or click to browse",
+      "supported": "Supported: PDF, JPG, PNG, TIFF — Max 10MB",
+      "extractedText": "Extracted Text",
+      "processing": "OCR processing in progress..."
+    },
+    "clinicianExtras": {
+      "conditions": ["Hypertension", "Type 2 Diabetes", "Asthma", "High Cholesterol"],
+      "dob": "DOB:"
+    },
+    "patientOverview": {
+      "genderMale": "Male",
+      "allergies": ["Penicillin", "Dust"],
+      "conditions": ["Hypertension", "Type 2 Diabetes"],
+      "insights": [
+        "Fasting blood glucose dropped 22.6% from 155 to 120 mg/dL over 12 months. Your diabetes management is working.",
+        "HbA1c improved from 7.8% to 6.5% — a 1.3 point drop. Glycemic control has improved significantly.",
+        "Systolic BP improved 13.5% from 148 to 128 mmHg. Approaching the target of <130/85.",
+        "Total cholesterol decreased 19% from 220 to 178 mg/dL — now within a healthy range."
+      ],
+      "systolic": "Systolic",
+      "diastolic": "Diastolic"
+    },
+    "symptomSamples": {
+      "labels": {
+        "Headache": "Headache",
+        "Dizziness": "Dizziness",
+        "Fatigue": "Fatigue",
+        "Increased thirst": "Increased thirst"
+      },
+      "symptoms": [
+        { "notes": "After missing morning medication", "triage": "Hypertension-related: 55%" },
+        { "notes": "Possibly related to blood sugar", "triage": "Glycemic instability: 45%" }
+      ],
+      "analysis": "Based on your symptom patterns, the most frequently reported issues are consistent with your chronic conditions (Hypertension and Diabetes). Headaches correlate with medication timing gaps. Consider setting up medication reminders to maintain consistency.",
+      "triageOptions": ["Hypertension-related: 55%", "Stress-related: 30%", "Glycemic: 45%", "Migraine pattern: 40%"],
+      "analyzing": "Analyzing..."
+    },
+    "facilityTypes": {
+      "hospital": "Hospital",
+      "lab": "Laboratory",
+      "clinic": "Clinic",
+      "pharmacy": "Pharmacy"
+    },
+    "access": {
+      "granted": "Access granted to {{facility}}",
+      "revoked": "Access revoked from {{facility}}"
+    },
+    "analytics": {
+      "patients": "Patients",
+      "diagnoses": "Diagnoses",
+      "daysToDiagnosis": "Days to Diagnosis"
+    }
+  }
+}

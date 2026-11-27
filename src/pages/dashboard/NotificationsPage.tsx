@@ -3,11 +3,10 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { Bell, CheckCircle, Info, AlertTriangle, XCircle, Clock, Inbox } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface Notification {
   id: string;
-  title: string;
-  body: string;
   type: string;
   isRead: boolean;
   link?: string;
@@ -16,14 +15,15 @@ interface Notification {
 
 export default function NotificationsPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState<Notification[]>([
-    { id: '1', title: '🔬 New Lab Results Available', body: 'Your November comprehensive panel results are ready. HbA1c: 6.5%, Cholesterol: 178. View your trends.', type: 'info', isRead: false, link: '/dashboard/patient/labs', createdAt: new Date(Date.now() - 3600000).toISOString() },
-    { id: '2', title: '📅 Appointment Reminder', body: 'Cardiology follow-up with Dr. Sarah Williams on Jan 15 at 10:00 AM. Bring your blood pressure log.', type: 'alert', isRead: false, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 7200000).toISOString() },
-    { id: '3', title: '🧠 New AI Insight Generated', body: 'HealthSphere AI has detected a positive trend: your cholesterol has decreased 19% over 12 months.', type: 'success', isRead: true, link: '/dashboard/patient/insights', createdAt: new Date(Date.now() - 86400000).toISOString() },
-    { id: '4', title: '📄 OCR Processing Complete', body: 'Your stress test report (Oct 2024) has been digitized. All extracted data added to your timeline.', type: 'success', isRead: true, link: '/dashboard/patient/documents', createdAt: new Date(Date.now() - 86400000 * 2).toISOString() },
-    { id: '5', title: '⚠️ Medication Refill Due', body: 'Lisinopril 10mg — refill due in 5 days. Contact Medicare Pharmacy or request a prescription renewal.', type: 'warning', isRead: false, link: '/dashboard/patient/medications', createdAt: new Date(Date.now() - 86400000 * 3).toISOString() },
-    { id: '6', title: '🏥 Data Sharing Updated', body: 'Ziauddin Hospital now has access to your shared records. Manage permissions in Settings.', type: 'info', isRead: true, link: '/dashboard/patient/settings', createdAt: new Date(Date.now() - 86400000 * 4).toISOString() },
-    { id: '7', title: '🩺 Preventive Care Reminder', body: 'Based on your profile, consider scheduling an annual diabetic eye exam (retinopathy screening).', type: 'alert', isRead: true, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 86400000 * 5).toISOString() },
+    { id: '1', type: 'info', isRead: false, link: '/dashboard/patient/labs', createdAt: new Date(Date.now() - 3600000).toISOString() },
+    { id: '2', type: 'alert', isRead: false, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 7200000).toISOString() },
+    { id: '3', type: 'success', isRead: true, link: '/dashboard/patient/insights', createdAt: new Date(Date.now() - 86400000).toISOString() },
+    { id: '4', type: 'success', isRead: true, link: '/dashboard/patient/documents', createdAt: new Date(Date.now() - 86400000 * 2).toISOString() },
+    { id: '5', type: 'warning', isRead: false, link: '/dashboard/patient/medications', createdAt: new Date(Date.now() - 86400000 * 3).toISOString() },
+    { id: '6', type: 'info', isRead: true, link: '/dashboard/patient/settings', createdAt: new Date(Date.now() - 86400000 * 4).toISOString() },
+    { id: '7', type: 'alert', isRead: true, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 86400000 * 5).toISOString() },
   ]);
   const role: 'patient' | 'clinician' | 'admin' = user?.role || 'patient';
 
@@ -61,13 +61,13 @@ export default function NotificationsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Bell className="w-6 h-6 text-teal-600" /> Notifications
+              <Bell className="w-6 h-6 text-teal-600" /> {t('pages.notifications.title')}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">{unreadCount} unread notifications</p>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.notifications.unread', { count: unreadCount })}</p>
           </div>
           {unreadCount > 0 && (
             <button onClick={markAllRead} className="btn-secondary text-sm">
-              Mark All as Read
+              {t('common.markAllRead')}
             </button>
           )}
         </div>
@@ -88,10 +88,10 @@ export default function NotificationsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-gray-900">{notif.title}</h3>
+                      <h3 className="text-sm font-semibold text-gray-900">{t(`coverage.notifications.${Number(notif.id) - 1}.title`)}</h3>
                       {!notif.isRead && <span className="w-2 h-2 bg-teal-500 rounded-full animate-pulse" />}
                     </div>
-                    <p className="text-sm text-gray-600 mt-0.5">{notif.body}</p>
+                    <p className="text-sm text-gray-600 mt-0.5">{t(`coverage.notifications.${Number(notif.id) - 1}.body`)}</p>
                     <div className="flex items-center gap-2 mt-1.5">
                       <Clock className="w-3 h-3 text-gray-400" />
                       <span className="text-xs text-gray-400">
@@ -110,7 +110,7 @@ export default function NotificationsPage() {
         {notifications.length === 0 && (
           <div className="text-center py-16 card">
             <Inbox className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">No notifications yet.</p>
+            <p className="text-gray-500">{t('common.noNotifications')}</p>
           </div>
         )}
       </div>

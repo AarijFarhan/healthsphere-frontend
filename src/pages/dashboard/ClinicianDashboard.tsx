@@ -4,20 +4,25 @@ import { useAuth } from '../../contexts/AuthContext';
 import { adminApi } from '../../api/endpoints';
 import { Users, FileText, Activity, Brain, TrendingUp, Clock, CheckCircle, PieChart } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart as RPieChart, Pie, Cell } from 'recharts';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
+import ErrorBoundary from '../../components/ErrorBoundary';
 
 export default function ClinicianDashboard() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
       try {
         const res = await adminApi.metrics();
         setMetrics(res.data);
       } catch {
-        setError('Unable to load dashboard metrics.');
+        setError(t('pages.clinicianDashboard.loadError'));
       } finally {
         setLoading(false);
       }
@@ -30,9 +35,7 @@ export default function ClinicianDashboard() {
   if (loading) {
     return (
       <DashboardLayout role="clinician">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="analytics" />
       </DashboardLayout>
     );
   }
@@ -41,9 +44,9 @@ export default function ClinicianDashboard() {
     <DashboardLayout role="clinician">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Clinician Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.clinicianDashboard.title')}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Welcome, Dr. {user?.clinician?.fullName || user?.email}. Here's your practice at a glance.
+            {t('pages.clinicianDashboard.description', { name: user?.clinician?.fullName || user?.email })}
           </p>
         </div>
 
@@ -54,10 +57,10 @@ export default function ClinicianDashboard() {
         {/* KPI cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'Total Patients', value: metrics?.totalPatients || 0, icon: Users, color: 'text-blue-600 bg-blue-50' },
-            { label: 'Medical Records', value: metrics?.totalRecords || 0, icon: FileText, color: 'text-teal-600 bg-teal-50' },
-            { label: 'AI Insights Generated', value: metrics?.totalInsights || 0, icon: Brain, color: 'text-purple-600 bg-purple-50' },
-            { label: 'OCR Digitized', value: metrics?.ocrCompleted || 0, icon: CheckCircle, color: 'text-green-600 bg-green-50' },
+            { label: t('pages.clinicianDashboard.totalPatients'), value: metrics?.totalPatients || 0, icon: Users, color: 'text-blue-600 bg-blue-50' },
+            { label: t('pages.clinicianDashboard.medicalRecords'), value: metrics?.totalRecords || 0, icon: FileText, color: 'text-teal-600 bg-teal-50' },
+            { label: t('pages.clinicianDashboard.aiInsights'), value: metrics?.totalInsights || 0, icon: Brain, color: 'text-purple-600 bg-purple-50' },
+            { label: t('pages.clinicianDashboard.ocrDigitized'), value: metrics?.ocrCompleted || 0, icon: CheckCircle, color: 'text-green-600 bg-green-50' },
           ].map((kpi, i) => (
             <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className="flex items-center gap-3">
@@ -73,11 +76,12 @@ export default function ClinicianDashboard() {
           ))}
         </div>
 
+        <ErrorBoundary level="widget">
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Records by Type */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-teal-600" /> Records by Type
+              <FileText className="w-5 h-5 text-teal-600" /> {t('pages.clinicianDashboard.recordsByType')}
             </h2>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={metrics?.recordsByType || []}>
@@ -93,7 +97,7 @@ export default function ClinicianDashboard() {
           {/* Appointments by Status */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-teal-600" /> Appointments by Status
+              <Activity className="w-5 h-5 text-teal-600" /> {t('pages.clinicianDashboard.appointmentsByStatus')}
             </h2>
             <ResponsiveContainer width="100%" height={250}>
               <RPieChart>
@@ -115,6 +119,7 @@ export default function ClinicianDashboard() {
             </ResponsiveContainer>
           </div>
         </div>
+        </ErrorBoundary>
       </div>
     </DashboardLayout>
   );

@@ -3,9 +3,12 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { appointmentsApi } from '../../api/endpoints';
 import { Calendar, Clock, User, Plus, CheckCircle, XCircle, X } from 'lucide-react';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientAppointments() {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [appointments, setAppointments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBook, setShowBook] = useState(false);
@@ -23,6 +26,7 @@ export default function PatientAppointments() {
   }, [user]);
 
   const loadAppointments = async () => {
+    setLoading(true);
     try {
       const res = await appointmentsApi.list();
       setAppointments(res.data);
@@ -69,7 +73,7 @@ export default function PatientAppointments() {
     };
     return (
       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || ''}`}>
-        {status}
+        {t(`coverage.appointments.status.${status}`, { defaultValue: status })}
       </span>
     );
   };
@@ -77,9 +81,7 @@ export default function PatientAppointments() {
   if (loading) {
     return (
       <DashboardLayout role="patient">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="list" rows={4} />
       </DashboardLayout>
     );
   }
@@ -89,18 +91,18 @@ export default function PatientAppointments() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Appointments</h1>
-            <p className="text-sm text-gray-500 mt-1">Manage your healthcare appointments.</p>
+            <h1 className="text-2xl font-bold text-gray-900">{t('pages.appointments.title')}</h1>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.appointments.description')}</p>
           </div>
           <button onClick={() => setShowBook(true)} className="btn-primary text-sm !py-2.5 flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Book Appointment
+            <Plus className="w-4 h-4" /> {t('pages.appointments.book')}
           </button>
         </div>
 
         {booked && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
             <div className="flex items-center gap-2 text-green-700 text-sm">
-              <CheckCircle className="w-5 h-5" /> Appointment booked successfully!
+              <CheckCircle className="w-5 h-5" /> {t('coverage.appointments.booked')}
             </div>
             <button onClick={() => setBooked(false)}>
               <X className="w-4 h-4 text-green-500" />
@@ -113,27 +115,27 @@ export default function PatientAppointments() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
             <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-bold text-gray-900">Book Appointment</h2>
+                <h2 className="text-lg font-bold text-gray-900">{t('coverage.appointments.bookTitle')}</h2>
                 <button onClick={() => setShowBook(false)}>
                   <X className="w-5 h-5 text-gray-400 hover:text-gray-600" />
                 </button>
               </div>
               <form onSubmit={handleBook} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Clinician</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.clinician')}</label>
                   <select
                     className="input-field"
                     value={bookForm.clinicianId}
                     onChange={(e) => setBookForm({ ...bookForm, clinicianId: e.target.value })}
                     required
                   >
-                    <option value="">Select a clinician...</option>
-                    <option value="clinician-1">Dr. Sarah Williams — Cardiology</option>
-                    <option value="clinician-2">Dr. James Smith — Endocrinology</option>
+                    <option value="">{t('coverage.appointments.selectClinician')}</option>
+                    <option value="clinician-1">Dr. Sarah Williams — {t('coverage.appointments.cardiology')}</option>
+                    <option value="clinician-2">Dr. James Smith — {t('coverage.appointments.endocrinology')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Date & Time</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.dateTime')}</label>
                   <input
                     type="datetime-local"
                     className="input-field"
@@ -143,27 +145,27 @@ export default function PatientAppointments() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.reason')}</label>
                   <input
                     type="text"
                     className="input-field"
-                    placeholder="e.g., Quarterly check-up"
+                    placeholder={t('coverage.appointments.reasonPlaceholder')}
                     value={bookForm.reason}
                     onChange={(e) => setBookForm({ ...bookForm, reason: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.notes')}</label>
                   <textarea
                     className="input-field resize-none"
                     rows={2}
-                    placeholder="Any special instructions..."
+                    placeholder={t('coverage.appointments.notesPlaceholder')}
                     value={bookForm.notes}
                     onChange={(e) => setBookForm({ ...bookForm, notes: e.target.value })}
                   />
                 </div>
                 <button type="submit" disabled={booking} className="btn-primary w-full disabled:opacity-50">
-                  {booking ? 'Booking...' : 'Confirm Booking'}
+                  {booking ? t('coverage.appointments.booking') : t('coverage.appointments.confirm')}
                 </button>
               </form>
             </div>
@@ -184,11 +186,11 @@ export default function PatientAppointments() {
                     <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
-                        {new Date(apt.scheduledAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        {new Date(apt.scheduledAt).toLocaleDateString(i18n.language.startsWith('ur') ? 'ur-PK' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {new Date(apt.scheduledAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(apt.scheduledAt).toLocaleTimeString(i18n.language.startsWith('ur') ? 'ur-PK' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
@@ -204,7 +206,7 @@ export default function PatientAppointments() {
                     <button
                       onClick={() => handleCancel(apt.id)}
                       className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 transition-colors"
-                      title="Cancel"
+                      title={t('coverage.appointments.cancel')}
                     >
                       <XCircle className="w-4 h-4" />
                     </button>
@@ -218,9 +220,9 @@ export default function PatientAppointments() {
         {appointments.length === 0 && (
           <div className="text-center py-16">
             <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 mb-4">No appointments found.</p>
+            <p className="text-gray-500 mb-4">{t('coverage.appointments.empty')}</p>
             <button onClick={() => setShowBook(true)} className="btn-primary text-sm">
-              Book your first appointment
+              {t('coverage.appointments.bookFirst')}
             </button>
           </div>
         )}

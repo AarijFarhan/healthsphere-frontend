@@ -3,9 +3,12 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { documentsApi } from '../../api/endpoints';
 import { Upload, FileText, Clock, CheckCircle, XCircle, Loader2, Scan } from 'lucide-react';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientDocuments() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -17,11 +20,12 @@ export default function PatientDocuments() {
   const patientId = user?.patient?.id || 'patient-1-id';
 
   const loadDocs = async () => {
+    setLoading(true);
     try {
       const res = await documentsApi.list(patientId);
       setDocuments(res.data || []);
     } catch {
-      setError('Unable to load documents.');
+      setError(t('pages.documents.loadingError'));
     } finally {
       setLoading(false);
     }
@@ -50,7 +54,7 @@ export default function PatientDocuments() {
         if (pollRef.current) clearInterval(pollRef.current);
         pollRef.current = null;
         setUploading(false);
-        setError('OCR status could not be checked.');
+        setError(t('pages.documents.ocrError'));
       }
     }, 1500);
   };
@@ -67,7 +71,7 @@ export default function PatientDocuments() {
       setDocuments((prev) => [res.data, ...prev]);
       pollDocument(res.data.id);
     } catch {
-      setError('Upload failed. Please try again.');
+      setError(t('pages.documents.uploadError'));
       setUploading(false);
     }
   };
@@ -97,9 +101,7 @@ export default function PatientDocuments() {
   if (loading) {
     return (
       <DashboardLayout role="patient">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="list" rows={4} />
       </DashboardLayout>
     );
   }
@@ -108,8 +110,8 @@ export default function PatientDocuments() {
     <DashboardLayout role="patient">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Documents & OCR</h1>
-          <p className="text-sm text-gray-500 mt-1">Upload legacy medical records for digitization.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.documents.title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('pages.documents.description')}</p>
         </div>
 
         {error && (
@@ -139,7 +141,7 @@ export default function PatientDocuments() {
           {uploading ? (
             <div>
               <Loader2 className="w-10 h-10 text-teal-600 animate-spin mx-auto mb-3" />
-              <p className="text-sm font-medium text-gray-700">Uploading & Processing...</p>
+              <p className="text-sm font-medium text-gray-700">{t('coverage.documents.uploading')}</p>
               <div className="w-full max-w-xs mx-auto mt-3 bg-gray-200 rounded-full h-2">
                 <div
                   className="bg-teal-600 h-2 rounded-full transition-all duration-300"
@@ -152,10 +154,10 @@ export default function PatientDocuments() {
             <div>
               <Upload className="w-10 h-10 text-teal-400 mx-auto mb-3" />
               <p className="text-sm font-medium text-gray-700">
-                Drag & drop a file here, or click to browse
+                {t('coverage.documentsExtras.drop')}
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                Supported: PDF, JPG, PNG, TIFF — Max 10MB
+                {t('coverage.documentsExtras.supported')}
               </p>
             </div>
           )}
@@ -177,12 +179,12 @@ export default function PatientDocuments() {
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
                     <span>{doc.documentType}</span>
                     <span>{formatFileSize(doc.fileSize)}</span>
-                    <span>Uploaded {new Date(doc.uploadDate).toLocaleDateString()}</span>
+                    <span>{t('coverage.documents.uploaded', { date: new Date(doc.uploadDate).toLocaleDateString() })}</span>
                   </div>
                   {doc.extractedText && (
                     <div className="mt-3 p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-1 text-xs text-teal-600 font-medium mb-1">
-                        <Scan className="w-3 h-3" /> Extracted Text
+                        <Scan className="w-3 h-3" /> {t('coverage.documentsExtras.extractedText')}
                       </div>
                       <pre className="text-xs text-gray-700 whitespace-pre-wrap font-sans leading-relaxed">
                         {doc.extractedText}
@@ -192,7 +194,7 @@ export default function PatientDocuments() {
                   {doc.ocrStatus === 'processing' && (
                     <div className="mt-3 flex items-center gap-2 text-xs text-yellow-600">
                       <Loader2 className="w-3 h-3 animate-spin" />
-                      OCR processing in progress...
+                      {t('coverage.documentsExtras.processing')}
                     </div>
                   )}
                 </div>

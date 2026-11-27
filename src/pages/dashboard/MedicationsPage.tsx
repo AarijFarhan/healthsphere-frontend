@@ -3,6 +3,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { Pill, Clock, AlertTriangle, Plus, Trash2, CheckCircle, Bell, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 interface Reminder {
   id: string;
@@ -12,15 +13,17 @@ interface Reminder {
   timeOfDay: string[];
   isActive: boolean;
   notes?: string;
+  sampleNoteIndex?: number;
   startDate: string;
 }
 
 export default function MedicationsPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [reminders, setReminders] = useState<Reminder[]>([
-    { id: '1', medication: 'Lisinopril 10mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, notes: 'Take with food', startDate: '2024-01-15' },
-    { id: '2', medication: 'Metformin 500mg', dosage: '1 tablet', frequency: 'twice_daily', timeOfDay: ['08:00', '20:00'], isActive: true, notes: 'Take with meals', startDate: '2024-01-15' },
-    { id: '3', medication: 'Amlodipine 5mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, notes: 'May cause mild ankle swelling', startDate: '2024-01-15' },
+    { id: '1', medication: 'Lisinopril 10mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, sampleNoteIndex: 0, startDate: '2024-01-15' },
+    { id: '2', medication: 'Metformin 500mg', dosage: '1 tablet', frequency: 'twice_daily', timeOfDay: ['08:00', '20:00'], isActive: true, sampleNoteIndex: 1, startDate: '2024-01-15' },
+    { id: '3', medication: 'Amlodipine 5mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, sampleNoteIndex: 2, startDate: '2024-01-15' },
   ]);
   const [showAdd, setShowAdd] = useState(false);
   const [interactions, setInteractions] = useState<any>(null);
@@ -31,8 +34,8 @@ export default function MedicationsPage() {
     setChecking(true);
     await new Promise((r) => setTimeout(r, 1000));
     setInteractions({
-      interactions: [{ drugs: ['Lisinopril', 'Ibuprofen'], severity: 'moderate', description: 'NSAIDs may reduce antihypertensive effect of ACE inhibitors.' }],
-      warnings: ['No other significant interactions detected among current medications.'],
+      interactions: [{ drugs: ['Lisinopril', 'Ibuprofen'], severity: 'moderate', description: t('coverage.medicationInteractions.description') }],
+      warnings: [t('coverage.medicationInteractions.warning')],
     });
     setChecking(false);
   };
@@ -68,12 +71,12 @@ export default function MedicationsPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Pill className="w-6 h-6 text-teal-600" /> Medications
+              <Pill className="w-6 h-6 text-teal-600" /> {t('pages.medications.title')}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Manage your medication reminders and check for interactions.</p>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.medications.description')}</p>
           </div>
           <button onClick={() => setShowAdd(true)} className="btn-primary text-sm flex items-center gap-2">
-            <Plus className="w-4 h-4" /> Add Reminder
+            <Plus className="w-4 h-4" /> {t('pages.medications.addReminder')}
           </button>
         </div>
 
@@ -85,10 +88,10 @@ export default function MedicationsPage() {
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-600" /> Drug Interaction Checker
+              <AlertTriangle className="w-5 h-5 text-yellow-600" /> {t('pages.medications.interactionChecker')}
             </h2>
             <button onClick={checkInteractions} disabled={checking} className="btn-primary text-sm !py-2">
-              {checking ? 'Checking...' : 'Check Interactions'}
+              {checking ? t('pages.medications.checking') : t('pages.medications.checkInteractions')}
             </button>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
@@ -111,7 +114,7 @@ export default function MedicationsPage() {
                     <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5 shrink-0" />
                     <div>
                       <div className="text-sm font-medium text-yellow-800">
-                        {ix.drugs.join(' + ')} — <span className="capitalize">{ix.severity} risk</span>
+                        {ix.drugs.join(' + ')} — <span>{t('coverage.medications.risk', { severity: t(`coverage.medications.${ix.severity}`) })}</span>
                       </div>
                       <div className="text-xs text-yellow-700 mt-0.5">{ix.description}</div>
                     </div>
@@ -148,13 +151,17 @@ export default function MedicationsPage() {
                     <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
                       <span>{rem.dosage}</span>
                       <span>•</span>
-                      <span className="capitalize">{rem.frequency.replace('_', ' ')}</span>
+                      <span>{t(`coverage.medications.frequency.${rem.frequency}`)}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" /> {rem.timeOfDay.join(', ')}
                       </span>
                     </div>
-                    {rem.notes && <div className="text-xs text-gray-400 mt-0.5 italic">{rem.notes}</div>}
+                    {(rem.notes || rem.sampleNoteIndex !== undefined) && (
+                      <div className="text-xs text-gray-400 mt-0.5 italic">
+                        {rem.sampleNoteIndex !== undefined ? t(`coverage.medications.sampleNotes.${rem.sampleNoteIndex}`) : rem.notes}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -192,27 +199,27 @@ export default function MedicationsPage() {
                 className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-bold">Add Medication Reminder</h2>
+                  <h2 className="text-lg font-bold">{t('coverage.medications.addTitle')}</h2>
                   <button onClick={() => setShowAdd(false)}><X className="w-5 h-5 text-gray-400" /></button>
                 </div>
                 <div className="space-y-3">
                   <input
                     className="input-field"
-                    placeholder="Medication name (e.g., Lisinopril 10mg)"
+                    placeholder={t('coverage.medications.namePlaceholder')}
                     value={form.medication}
                     onChange={(e) => setForm({ ...form, medication: e.target.value })}
                   />
                   <input
                     className="input-field"
-                    placeholder="Dosage (e.g., 1 tablet)"
+                    placeholder={t('coverage.medications.dosagePlaceholder')}
                     value={form.dosage}
                     onChange={(e) => setForm({ ...form, dosage: e.target.value })}
                   />
                   <select className="input-field" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })}>
-                    <option value="daily">Daily</option>
-                    <option value="twice_daily">Twice Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="as_needed">As Needed</option>
+                    <option value="daily">{t('coverage.medications.daily')}</option>
+                    <option value="twice_daily">{t('coverage.medications.twiceDaily')}</option>
+                    <option value="weekly">{t('coverage.medications.weekly')}</option>
+                    <option value="as_needed">{t('coverage.medications.asNeeded')}</option>
                   </select>
                   <input
                     type="time"
@@ -222,12 +229,12 @@ export default function MedicationsPage() {
                   />
                   <input
                     className="input-field"
-                    placeholder="Notes (optional)"
+                    placeholder={t('coverage.symptoms.notesPlaceholder')}
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   />
                 </div>
-                <button onClick={addReminder} className="btn-primary w-full mt-4">Add Reminder</button>
+                <button onClick={addReminder} className="btn-primary w-full mt-4">{t('pages.medications.addReminder')}</button>
               </motion.div>
             </motion.div>
           )}

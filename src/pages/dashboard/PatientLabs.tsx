@@ -4,9 +4,12 @@ import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Activity, Filter, TrendingDown, TrendingUp, Minus } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientLabs() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [labs, setLabs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMetric, setSelectedMetric] = useState('all');
@@ -14,6 +17,7 @@ export default function PatientLabs() {
 
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
       try {
         const me = await patientsApi.get(user?.patient?.id || '');
         const end = new Date();
@@ -71,9 +75,7 @@ export default function PatientLabs() {
   if (loading) {
     return (
       <DashboardLayout role="patient">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="analytics" />
       </DashboardLayout>
     );
   }
@@ -83,8 +85,8 @@ export default function PatientLabs() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Lab Results</h1>
-            <p className="text-sm text-gray-500 mt-1">Track your health metrics over time.</p>
+            <h1 className="text-2xl font-bold text-gray-900">{t('pages.labs.title')}</h1>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.labs.description')}</p>
           </div>
           <div className="flex gap-2">
             <select
@@ -92,7 +94,7 @@ export default function PatientLabs() {
               onChange={(e) => setSelectedMetric(e.target.value)}
               className="input-field text-sm !py-2 !w-auto"
             >
-              <option value="all">All Metrics</option>
+              <option value="all">{t('pages.labs.allMetrics')}</option>
               {metrics.map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
@@ -102,9 +104,9 @@ export default function PatientLabs() {
               onChange={(e) => setDateRange(e.target.value)}
               className="input-field text-sm !py-2 !w-auto"
             >
-              <option value="3m">Last 3 months</option>
-              <option value="6m">Last 6 months</option>
-              <option value="1y">Last year</option>
+              <option value="3m">{t('pages.labs.last3Months')}</option>
+              <option value="6m">{t('pages.labs.last6Months')}</option>
+              <option value="1y">{t('pages.labs.lastYear')}</option>
             </select>
           </div>
         </div>
@@ -138,7 +140,7 @@ export default function PatientLabs() {
               )}
             </ResponsiveContainer>
           ) : (
-            <p className="text-sm text-gray-500 text-center py-12">No data for the selected filters.</p>
+            <p className="text-sm text-gray-500 text-center py-12">{t('coverage.labs.emptyFilter')}</p>
           )}
         </div>
 
@@ -148,12 +150,12 @@ export default function PatientLabs() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-left">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-gray-700">Test</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Value</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Reference Range</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Date</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Facility</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">Status</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.test')}</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.value')}</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.range')}</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.date')}</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.facility')}</th>
+                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -174,7 +176,7 @@ export default function PatientLabs() {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                         lab.isAbnormal ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'
                       }`}>
-                        {lab.isAbnormal ? 'Abnormal' : 'Normal'}
+                        {lab.isAbnormal ? t('coverage.labs.abnormal') : t('coverage.labs.normal')}
                       </span>
                     </td>
                   </tr>
@@ -183,7 +185,7 @@ export default function PatientLabs() {
             </table>
           </div>
           {filteredLabs.length === 0 && (
-            <p className="text-sm text-gray-500 text-center py-8">No lab results found.</p>
+            <p className="text-sm text-gray-500 text-center py-8">{t('coverage.labs.empty')}</p>
           )}
         </div>
       </div>

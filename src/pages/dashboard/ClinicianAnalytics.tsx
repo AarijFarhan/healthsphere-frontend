@@ -4,15 +4,20 @@ import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi } from '../../api/endpoints';
 import { Activity, TrendingDown, Clock, Zap } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import ErrorBoundary from '../../components/ErrorBoundary';
+import { useTranslation } from 'react-i18next';
 
 export default function ClinicianAnalytics() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
       try {
         const res = await cliniciansApi.analytics(user?.clinician?.id || 'clinician-1-id');
         setData(res.data);
@@ -36,9 +41,7 @@ export default function ClinicianAnalytics() {
   if (loading) {
     return (
       <DashboardLayout role="clinician">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="analytics" />
       </DashboardLayout>
     );
   }
@@ -47,8 +50,8 @@ export default function ClinicianAnalytics() {
     <DashboardLayout role="clinician">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Diagnostic Analytics</h1>
-          <p className="text-sm text-gray-500 mt-1">Efficiency metrics and patient volume trends.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.analytics.title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('pages.analytics.description')}</p>
         </div>
 
         {error && (
@@ -57,10 +60,10 @@ export default function ClinicianAnalytics() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: 'Avg Time to Diagnosis', ...kpis.avgTimeToDx, icon: Clock, color: 'text-green-600 bg-green-50' },
-            { label: 'Redundant Tests Reduced', ...kpis.redundantTestsReduced, icon: TrendingDown, color: 'text-teal-600 bg-teal-50' },
-            { label: 'Monthly Patient Volume', ...kpis.monthlyPatientVolume, icon: Activity, color: 'text-blue-600 bg-blue-50' },
-            { label: 'AI-Assisted Diagnoses', ...kpis.aiAssistedDiagnoses, icon: Zap, color: 'text-purple-600 bg-purple-50' },
+            { label: t('pages.analytics.avgTimeToDiagnosis'), ...kpis.avgTimeToDx, icon: Clock, color: 'text-green-600 bg-green-50' },
+            { label: t('pages.analytics.redundantTestsReduced'), ...kpis.redundantTestsReduced, icon: TrendingDown, color: 'text-teal-600 bg-teal-50' },
+            { label: t('pages.analytics.monthlyPatientVolume'), ...kpis.monthlyPatientVolume, icon: Activity, color: 'text-blue-600 bg-blue-50' },
+            { label: t('pages.analytics.aiAssistedDiagnoses'), ...kpis.aiAssistedDiagnoses, icon: Zap, color: 'text-purple-600 bg-purple-50' },
           ].map((kpi, i) => (
             <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className={`w-10 h-10 ${kpi.color} rounded-xl flex items-center justify-center mb-3`}>
@@ -80,32 +83,36 @@ export default function ClinicianAnalytics() {
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Patient Volume & Diagnoses</h2>
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                <Tooltip />
-                <Line type="monotone" dataKey="patients" stroke="#0F8B8D" strokeWidth={2} dot={{ r: 4 }} name="Patients" />
-                <Line type="monotone" dataKey="diagnoses" stroke="#6366f1" strokeWidth={2} dot={{ r: 4 }} name="Diagnoses" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ErrorBoundary level="widget">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('pages.analytics.patientVolumeDiagnoses')}</h2>
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="patients" stroke="#0F8B8D" strokeWidth={2} dot={{ r: 4 }} name={t('coverage.analytics.patients')} />
+                  <Line type="monotone" dataKey="diagnoses" stroke="#6366f1" strokeWidth={2} dot={{ r: 4 }} name={t('coverage.analytics.diagnoses')} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </ErrorBoundary>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Avg Time to Diagnosis (days)</h2>
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} domain={[0, 'auto']} />
-                <Tooltip />
-                <Line type="monotone" dataKey="avgTimeToDx" stroke="#10b981" strokeWidth={2} dot={{ r: 4, fill: '#10b981' }} name="Days to Diagnosis" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ErrorBoundary level="widget">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('pages.analytics.avgTimeToDiagnosis')} (days)</h2>
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} domain={[0, 'auto']} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="avgTimeToDx" stroke="#10b981" strokeWidth={2} dot={{ r: 4, fill: '#10b981' }} name={t('coverage.analytics.daysToDiagnosis')} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </ErrorBoundary>
         </div>
       </div>
     </DashboardLayout>

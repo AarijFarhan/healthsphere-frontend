@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { patientsApi } from '../../api/endpoints';
+import { useTranslation } from 'react-i18next';
 
 interface Message {
   id: string;
@@ -13,16 +14,17 @@ interface Message {
 }
 
 const suggestedPrompts = [
-  { icon: HeartPulse, text: 'Summarize my recent lab results' },
-  { icon: Pill, text: 'What are common side effects of my medications?' },
-  { icon: Stethoscope, text: 'I\'ve been having headaches lately' },
-  { icon: FileText, text: 'Explain my chronic conditions in simple terms' },
-  { icon: Brain, text: 'What preventive screenings should I consider?' },
-  { icon: Sparkles, text: 'Generate my health summary' },
+  { icon: HeartPulse, textKey: 'coverage.chat.prompts.0', category: 'labs' },
+  { icon: Pill, textKey: 'coverage.chat.prompts.1', category: 'medications' },
+  { icon: Stethoscope, textKey: 'coverage.chat.prompts.2', category: 'symptoms' },
+  { icon: FileText, textKey: 'coverage.chat.prompts.3', category: 'summary' },
+  { icon: Brain, textKey: 'coverage.chat.prompts.4', category: 'default' },
+  { icon: Sparkles, textKey: 'coverage.chat.prompts.5', category: 'summary' },
 ];
 
 export default function AIChatPage() {
   const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,23 +33,23 @@ export default function AIChatPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const role: 'patient' | 'clinician' | 'admin' = user?.role || 'patient';
-  const displayName = user?.patient?.fullName || user?.clinician?.fullName || user?.email?.split('@')[0] || 'there';
+  const displayName = user?.patient?.fullName || user?.clinician?.fullName || user?.email?.split('@')[0] || t('coverage.chat.defaultName');
 
   useEffect(() => {
     // Welcome message
     setMessages([{
       id: 'welcome',
       role: 'assistant',
-      content: `👋 Hi ${displayName}! I'm your HealthSphere AI assistant. I can help you:\n\n• 📊 Analyze your lab results and track trends\n• 💊 Answer medication questions\n• 🩺 Discuss symptoms and suggest next steps\n• 📋 Summarize your medical history\n• 🔬 Explain medical terms in plain language\n\nWhat would you like to know?`,
+      content: t('coverage.chat.welcome', { name: displayName }),
       timestamp: new Date(),
     }]);
-  }, [user]);
+  }, [user, displayName, i18n.language, t]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const sendMessage = async (text?: string) => {
+  const sendMessage = async (text?: string, answerCategory?: string) => {
     const msg = text || input.trim();
     if (!msg || loading) return;
 
@@ -59,43 +61,44 @@ export default function AIChatPage() {
     // Simulate AI response
     await new Promise((r) => setTimeout(r, 800 + Math.random() * 1500));
 
-    const aiReply = generateSimulatedReply(msg, user);
+    const aiReply = generateSimulatedReply(msg, answerCategory);
     const aiMsg: Message = { id: (Date.now() + 1).toString(), role: 'assistant', content: aiReply, timestamp: new Date() };
     setMessages((prev) => [...prev, aiMsg]);
     setLoading(false);
   };
 
-  const generateSimulatedReply = (msg: string, user: any): string => {
+  const generateSimulatedReply = (msg: string, answerCategory?: string): string => {
     const lower = msg.toLowerCase();
+    const answer = (category: string) => t(`coverage.chat.answers.${category}`);
 
-    if (lower.includes('lab') || lower.includes('result') || lower.includes('test')) {
-      return `📊 **Your Lab Results at a Glance**\n\nBased on your recent labs (Ahmed Khan):\n\n• **HbA1c**: 6.5% — Improved from 7.5% over 8 months ✅\n• **Total Cholesterol**: 178 mg/dL — Within healthy range (<200) ✅\n• **Fasting Glucose**: 120 mg/dL — Trending down, but still above target of 100 ⚠️\n• **Blood Pressure**: 130/85 mmHg — Improved from 145/90, nearing target ✅\n\n**Key Takeaway**: Your metabolic health is improving steadily. Continue your current regimen and follow up as scheduled.\n\nWould you like me to analyze any specific lab value in detail?`;
+    if (answerCategory === 'labs' || lower.includes('lab') || lower.includes('result') || lower.includes('test') || /لیب|نتائج|ٹیسٹ/.test(msg)) {
+      return answer('labs');
     }
 
-    if (lower.includes('medication') || lower.includes('drug') || lower.includes('side effect')) {
-      return `💊 **Medication Analysis**\n\nYour current medications:\n\n• **Lisinopril 10mg** (ACE inhibitor) — For hypertension. Common side effects: dry cough, dizziness. Take in the morning.\n\n• **Metformin 500mg** (Biguanide) — For diabetes. Take with meals to reduce GI upset. Rare but serious: lactic acidosis.\n\n• **Amlodipine 5mg** (Calcium channel blocker) — For hypertension. May cause ankle swelling.\n\n⚠️ **Important**: Always consult your doctor before making any medication changes. Would you like me to check for potential interactions?`;
+    if (answerCategory === 'medications' || lower.includes('medication') || lower.includes('drug') || lower.includes('side effect') || /ادویات|دوا|مضر اثر/.test(msg)) {
+      return answer('medications');
     }
 
-    if (lower.includes('symptom') || lower.includes('headache') || lower.includes('pain')) {
-      return `🩺 **Symptom Assessment**\n\nI understand you're experiencing symptoms. While I can't provide a diagnosis, here's my analysis:\n\n• Based on your history of **hypertension**, headaches could be related to blood pressure fluctuations\n• You last recorded BP of 130/85 — within a good range\n• Other potential causes: stress, dehydration, eye strain\n\n**Recommended Actions**:\n1. Log your symptoms using our Symptom Tracker\n2. Check your BP if you have a home monitor\n3. If headaches persist >3 days or are severe → schedule an appointment\n\n⚠️ Seek emergency care if you experience: sudden severe headache, confusion, vision changes, or chest pain.`;
+    if (answerCategory === 'symptoms' || lower.includes('symptom') || lower.includes('headache') || lower.includes('pain') || /علامات|سر درد|درد/.test(msg)) {
+      return answer('symptoms');
     }
 
-    if (lower.includes('summar') || lower.includes('overview') || lower.includes('history')) {
-      return `📋 **Health Summary — Ahmed Khan**\n\n**Profile**: Male, 40 years old, Blood Type B+\n\n**Chronic Conditions**:\n• Hypertension (since 2020)\n• Type 2 Diabetes (since 2021)\n\n**Key Trends (8-month view)**:\n• HbA1c: 7.5% → 6.5% (improving ✅)\n• Cholesterol: 210 → 178 (healthy range ✅)\n• BP: 145/90 → 130/85 (near target ✅)\n\n**Active Medications**: Lisinopril, Metformin, Amlodipine\n\n**Upcoming**: Cardiology follow-up scheduled\n\n**AI Risk Assessment**: Moderate CVD risk due to HTN + DM. Well-managed with current treatment plan.\n\nWould you like me to generate a detailed health report?`;
+    if (answerCategory === 'summary' || lower.includes('summar') || lower.includes('overview') || lower.includes('history') || /خلاصہ|تاریخ/.test(msg)) {
+      return answer('summary');
     }
 
-    if (lower.includes('diet') || lower.includes('food') || lower.includes('nutrition')) {
-      return `🥗 **Dietary Recommendations**\n\nBased on your conditions (Hypertension + Diabetes):\n\n• **Reduce sodium** — aim for <2,300mg/day. Avoid processed foods.\n• **Control carbs** — focus on complex carbs (whole grains, vegetables)\n• **Heart-healthy fats** — olive oil, avocados, nuts\n• **DASH Diet** is particularly beneficial for hypertension\n\n**Foods to emphasize**:\n✅ Leafy greens (kale, spinach)\n✅ Berries (antioxidants)\n✅ Fatty fish (omega-3)\n✅ Nuts and seeds\n\nWould you like a sample meal plan?`;
+    if (lower.includes('diet') || lower.includes('food') || lower.includes('nutrition') || /غذا|کھانے|خوراک/.test(msg)) {
+      return answer('diet');
     }
 
-    return `🤖 Thanks for your question! Here's what I can help with:\n\n• 📊 Analyzing your lab results and trends\n• 💊 Medication information and reminders\n• 🩺 Discussing symptoms (with appropriate disclaimers)\n• 📋 Generating health summaries and reports\n• 🥗 Lifestyle and dietary recommendations\n• 🔬 Explaining medical terminology\n\nCould you be more specific about what you'd like to know? I'm here to help!`;
+    return answer('default');
   };
 
   const clearChat = () => {
     setMessages([{
       id: 'welcome',
       role: 'assistant',
-      content: `Chat cleared! How can I help you today?`,
+      content: t('coverage.chat.cleared'),
       timestamp: new Date(),
     }]);
     setSessionId(null);
@@ -109,12 +112,12 @@ export default function AIChatPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
               <Brain className="w-6 h-6 text-purple-600" />
-              AI Health Assistant
+              {t('pages.chat.title')}
             </h1>
-            <p className="text-sm text-gray-500">Powered by advanced medical AI — ask anything about your health</p>
+            <p className="text-sm text-gray-500">{t('pages.chat.description')}</p>
           </div>
           <button onClick={clearChat} className="btn-ghost text-sm flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> Clear Chat
+            <RefreshCw className="w-4 h-4" /> {t('pages.chat.clear')}
           </button>
         </div>
 
@@ -169,7 +172,7 @@ export default function AIChatPage() {
               <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 shadow-sm">
                 <div className="flex items-center gap-2">
                   <Loader2 className="w-4 h-4 text-purple-500 animate-spin" />
-                  <span className="text-sm text-gray-500">Thinking...</span>
+                  <span className="text-sm text-gray-500">{t('coverage.chat.thinking')}</span>
                 </div>
               </div>
             </motion.div>
@@ -181,7 +184,7 @@ export default function AIChatPage() {
         {/* Suggested prompts */}
         {messages.length <= 1 && (
           <div className="mb-4">
-            <p className="text-xs text-gray-500 mb-2">Suggested questions:</p>
+            <p className="text-xs text-gray-500 mb-2">{t('coverage.chat.suggested')}</p>
             <div className="flex flex-wrap gap-2">
               {suggestedPrompts.map((p, i) => (
                 <motion.button
@@ -189,11 +192,11 @@ export default function AIChatPage() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  onClick={() => sendMessage(p.text)}
+                  onClick={() => sendMessage(t(p.textKey), p.category)}
                   className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-teal-300 hover:bg-teal-50 transition-all"
                 >
                   <p.icon className="w-4 h-4 text-teal-600" />
-                  {p.text}
+                  {t(p.textKey)}
                 </motion.button>
               ))}
             </div>
@@ -208,7 +211,7 @@ export default function AIChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-            placeholder="Ask about your health, medications, symptoms..."
+            placeholder={t('coverage.chat.placeholder')}
             className="input-field !pr-12 !py-3.5 !rounded-2xl !border-gray-300 focus:!border-teal-500"
             disabled={loading}
           />
@@ -221,7 +224,7 @@ export default function AIChatPage() {
           </button>
         </div>
         <p className="text-[10px] text-gray-400 text-center mt-2">
-          ⚠️ HealthSphere AI is an assistive tool — not a substitute for professional medical advice.
+          {t('coverage.chat.disclaimer')}
         </p>
       </div>
     </DashboardLayout>

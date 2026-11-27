@@ -1,5 +1,8 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
+import ErrorBoundary from './ErrorBoundary';
+import LoadingSkeleton from './LoadingSkeleton';
 
 interface Props {
   children: React.ReactNode;
@@ -9,15 +12,13 @@ interface Props {
 export function ProtectedRoute({ children, roles }: Props) {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation();
 
   // Show spinner while checking auth
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600" />
-          <p className="text-sm text-gray-500">Loading...</p>
-        </div>
+      <div className="min-h-screen bg-gray-50 p-6" role="status" aria-label={t('loading.label')}>
+        <LoadingSkeleton variant="dashboard" className="mx-auto max-w-5xl pt-12" />
       </div>
     );
   }
@@ -32,5 +33,5 @@ export function ProtectedRoute({ children, roles }: Props) {
     return <Navigate to={`/dashboard/${user.role}`} replace />;
   }
 
-  return <>{children}</>;
+  return <ErrorBoundary level="page">{children}</ErrorBoundary>;
 }

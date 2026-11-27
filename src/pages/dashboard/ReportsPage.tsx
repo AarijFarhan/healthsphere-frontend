@@ -3,12 +3,14 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { FileBarChart, Download, FileText, RefreshCw, Brain, Calendar, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 export default function ReportsPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [reports, setReports] = useState<any[]>([
-    { id: '1', title: 'Comprehensive Health Report', summary: 'Overall health is improving with positive trends in all key metrics.', reportType: 'comprehensive', generatedAt: '2024-11-20' },
-    { id: '2', title: 'Lab Results Summary', summary: 'HbA1c and cholesterol trending favorably. Continue current management.', reportType: 'lab_summary', generatedAt: '2024-11-15' },
+    { id: '1', summaryIndex: 0, reportType: 'comprehensive', generatedAt: '2024-11-20' },
+    { id: '2', summaryIndex: 1, reportType: 'lab_summary', generatedAt: '2024-11-15' },
   ]);
   const [generating, setGenerating] = useState(false);
   const [selectedReport, setSelectedReport] = useState<any>(null);
@@ -19,14 +21,6 @@ export default function ReportsPage() {
 
     const newReport = {
       id: Date.now().toString(),
-      title: `${type.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())} Report`,
-      summary: type === 'comprehensive'
-        ? 'Your overall health is showing positive trends. All key metrics — HbA1c, blood pressure, and cholesterol — have improved over the past 8 months. Continue current treatment plan.'
-        : type === 'lab_summary'
-        ? 'HbA1c: 6.5% (improving). Total Cholesterol: 178 mg/dL (within range). Blood Pressure: 130/85 mmHg (near target). Fasting Glucose: 120 mg/dL (above target, trending down).'
-        : type === 'risk_profile'
-        ? 'Cardiovascular risk: Moderate (0.45). Diabetic complications risk: Moderate (0.35). Both trending downward with current management.'
-        : 'Current medications reviewed. No significant interactions detected. All doses appropriate for your profile.',
       reportType: type,
       generatedAt: new Date().toISOString(),
     };
@@ -39,20 +33,20 @@ export default function ReportsPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <FileBarChart className="w-6 h-6 text-teal-600" /> Health Reports
+            <FileBarChart className="w-6 h-6 text-teal-600" /> {t('pages.reports.title')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">AI-generated reports based on your complete medical history.</p>
+          <p className="text-sm text-gray-500 mt-1">{t('pages.reports.description')}</p>
         </div>
 
         {/* Generate new */}
         <div className="card">
-          <h2 className="font-semibold text-gray-900 mb-4">Generate New Report</h2>
+          <h2 className="font-semibold text-gray-900 mb-4">{t('pages.reports.generate')}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {[
-              { type: 'comprehensive', label: 'Comprehensive', icon: Brain, desc: 'Full health overview' },
-              { type: 'lab_summary', label: 'Lab Summary', icon: Activity, desc: 'Lab trends & analysis' },
-              { type: 'risk_profile', label: 'Risk Profile', icon: FileText, desc: 'Disease risk assessment' },
-              { type: 'medication_review', label: 'Meds Review', icon: Calendar, desc: 'Medication analysis' },
+              { type: 'comprehensive', icon: Brain },
+              { type: 'lab_summary', icon: Activity },
+              { type: 'risk_profile', icon: FileText },
+              { type: 'medication_review', icon: Calendar },
             ].map((opt) => (
               <motion.button
                 key={opt.type}
@@ -63,22 +57,22 @@ export default function ReportsPage() {
                 className="flex flex-col items-center gap-2 p-4 bg-gray-50 rounded-xl hover:bg-teal-50 hover:border-teal-300 border border-transparent transition-all disabled:opacity-50"
               >
                 <opt.icon className="w-6 h-6 text-teal-600" />
-                <span className="text-sm font-medium text-gray-900">{opt.label}</span>
-                <span className="text-xs text-gray-500">{opt.desc}</span>
+                <span className="text-sm font-medium text-gray-900">{t(`coverage.reports.options.${['comprehensive', 'lab_summary', 'risk_profile', 'medication_review'].indexOf(opt.type)}.label`)}</span>
+                <span className="text-xs text-gray-500">{t(`coverage.reports.options.${['comprehensive', 'lab_summary', 'risk_profile', 'medication_review'].indexOf(opt.type)}.description`)}</span>
               </motion.button>
             ))}
           </div>
           {generating && (
             <div className="flex items-center gap-2 mt-4 text-sm text-teal-600">
               <RefreshCw className="w-4 h-4 animate-spin" />
-              Generating AI report... This may take a moment.
+              {t('pages.reports.generating')}
             </div>
           )}
         </div>
 
         {/* Report history */}
         <div className="space-y-3">
-          <h2 className="font-semibold text-gray-900">Report History</h2>
+          <h2 className="font-semibold text-gray-900">{t('pages.reports.history')}</h2>
           <AnimatePresence>
             {reports.map((report, idx) => (
               <motion.div
@@ -95,11 +89,19 @@ export default function ReportsPage() {
                       <FileText className="w-5 h-5 text-teal-600" />
                     </div>
                     <div>
-                      <div className="font-medium text-gray-900">{report.title}</div>
+                      <div className="font-medium text-gray-900">
+                        {report.summaryIndex !== undefined
+                          ? t(`coverage.reports.initial.${report.summaryIndex}.title`)
+                          : t('coverage.reports.generatedTitle', {
+                            type: t(`coverage.reports.options.${['comprehensive', 'lab_summary', 'risk_profile', 'medication_review'].indexOf(report.reportType)}.label`),
+                          })}
+                      </div>
                       <div className="text-xs text-gray-500">{new Date(report.generatedAt).toLocaleDateString()}</div>
                     </div>
                   </div>
-                  <span className="badge-teal text-xs">{report.reportType.replace('_', ' ')}</span>
+                  <span className="badge-teal text-xs">
+                    {t(`coverage.reports.options.${['comprehensive', 'lab_summary', 'risk_profile', 'medication_review'].indexOf(report.reportType)}.label`)}
+                  </span>
                 </div>
                 <AnimatePresence>
                   {selectedReport?.id === report.id && (
@@ -109,12 +111,16 @@ export default function ReportsPage() {
                       exit={{ opacity: 0, height: 0 }}
                       className="mt-4 pt-4 border-t border-gray-100"
                     >
-                      <p className="text-sm text-gray-700 leading-relaxed">{report.summary}</p>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        {report.summaryIndex !== undefined
+                          ? t(`coverage.reports.initial.${report.summaryIndex}.summary`)
+                          : t(`coverage.reports.summaries.${report.reportType === 'lab_summary' ? 'lab' : report.reportType === 'risk_profile' ? 'risk' : report.reportType === 'medication_review' ? 'medication' : 'comprehensive'}`)}
+                      </p>
                       <div className="mt-3 flex gap-2">
                         <button className="btn-primary text-xs !py-2 flex items-center gap-1">
-                          <Download className="w-3 h-3" /> Download PDF
+                          <Download className="w-3 h-3" /> {t('common.downloadPdf')}
                         </button>
-                        <button className="btn-ghost text-xs">Share with Clinician</button>
+                        <button className="btn-ghost text-xs">{t('common.shareWithClinician')}</button>
                       </div>
                     </motion.div>
                   )}

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { HeartPulse, Mail, MapPin, Phone, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="bg-gray-900 text-gray-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -15,7 +17,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed mb-4">
-              Unifying fragmented health data into one continuous, intelligent medical narrative — powered by AI.
+              {t('landing.description')}
             </p>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2 text-gray-400">
@@ -32,44 +34,44 @@ export default function Footer() {
 
           {/* Product */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Product</h4>
+            <h4 className="text-white font-semibold mb-4">{t('footer.product')}</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/features" className="hover:text-teal-400 transition-colors">Features</Link></li>
-              <li><Link to="/how-it-works" className="hover:text-teal-400 transition-colors">How It Works</Link></li>
-              <li><Link to="/pricing" className="hover:text-teal-400 transition-colors">Pricing</Link></li>
-              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">Security</span></li>
-              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">API Docs</span></li>
+              <li><Link to="/features" className="hover:text-teal-400 transition-colors">{t('nav.features')}</Link></li>
+              <li><Link to="/how-it-works" className="hover:text-teal-400 transition-colors">{t('nav.howItWorks')}</Link></li>
+              <li><Link to="/pricing" className="hover:text-teal-400 transition-colors">{t('footer.pricing')}</Link></li>
+              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">{t('footer.security')}</span></li>
+              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">{t('footer.apiDocs')}</span></li>
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Company</h4>
+            <h4 className="text-white font-semibold mb-4">{t('footer.company')}</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/about" className="hover:text-teal-400 transition-colors">About Us</Link></li>
-              <li><Link to="/about" className="hover:text-teal-400 transition-colors">Team</Link></li>
-              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">Careers</span></li>
-              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">Blog</span></li>
-              <li><Link to="/contact" className="hover:text-teal-400 transition-colors">Contact</Link></li>
+              <li><Link to="/about" className="hover:text-teal-400 transition-colors">{t('footer.about')}</Link></li>
+              <li><Link to="/about" className="hover:text-teal-400 transition-colors">{t('publicPages.about.team')}</Link></li>
+              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">{t('footer.careers')}</span></li>
+              <li><span className="hover:text-teal-400 transition-colors cursor-pointer">{t('footer.blog')}</span></li>
+              <li><Link to="/contact" className="hover:text-teal-400 transition-colors">{t('nav.contact')}</Link></li>
             </ul>
           </div>
 
           {/* Newsletter */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Stay Updated</h4>
+            <h4 className="text-white font-semibold mb-4">{t('footer.stayUpdated')}</h4>
             <p className="text-sm text-gray-400 mb-3">
-              Get the latest on healthtech and platform updates.
+              {t('footer.newsletterDescription')}
             </p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                alert('Subscribed successfully! (demo)');
+                alert(t('footer.subscribed'));
               }}
               className="flex gap-2"
             >
               <input
                 type="email"
-                placeholder="your@email.com"
+                placeholder={t('footer.emailPlaceholder')}
                 required
                 className="flex-1 px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm focus:outline-none focus:border-teal-500"
               />
@@ -84,11 +86,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-          <p>© 2024 HealthSphere. All rights reserved.</p>
+          <p>{t('footer.copyright')}</p>
           <div className="flex gap-6">
-            <span className="hover:text-teal-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-teal-400 cursor-pointer">Terms of Service</span>
-            <span className="hover:text-teal-400 cursor-pointer">HIPAA Compliance</span>
+            <span className="hover:text-teal-400 cursor-pointer">{t('footer.privacy')}</span>
+            <span className="hover:text-teal-400 cursor-pointer">{t('footer.terms')}</span>
+            <span className="hover:text-teal-400 cursor-pointer">{t('footer.hipaa')}</span>
           </div>
         </div>
       </div>

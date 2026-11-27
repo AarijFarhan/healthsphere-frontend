@@ -8,6 +8,9 @@ import {
   Shield, Users, Server, TrendingUp,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import ErrorBoundary from './ErrorBoundary';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const patientNav = [
   { to: '/dashboard/patient', icon: LayoutDashboard, label: 'Overview' },
@@ -47,20 +50,27 @@ function getNavLinks(role: string) {
   return adminNav;
 }
 
-function getPortalName(role: string) {
-  if (role === 'patient') return 'Patient Portal';
-  if (role === 'clinician') return 'Clinician Portal';
-  return 'Admin Panel';
-}
-
 export default function DashboardLayout({ children, role }: { children: React.ReactNode; role: 'patient' | 'clinician' | 'admin' }) {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navLinks = getNavLinks(role);
-  const portalName = getPortalName(role);
+  const portalName = t(role === 'patient' ? 'dashboardNav.patientPortal' : role === 'clinician' ? 'dashboardNav.clinicianPortal' : 'dashboardNav.adminPanel');
+  const navLabelKeys: Record<string, string> = {
+    Overview: 'dashboardNav.overview',
+    Dashboard: 'dashboardNav.dashboard',
+    'AI Health Chat': 'dashboardNav.aiHealthChat',
+    Patients: 'dashboardNav.patients',
+    Analytics: 'dashboardNav.analytics',
+    Medications: 'dashboardNav.medications',
+    Symptoms: 'dashboardNav.symptoms',
+    Reports: 'dashboardNav.reports',
+    Notifications: 'dashboardNav.notifications',
+    Settings: 'dashboardNav.settings',
+  };
 
   // Derive display name
   const displayName =
@@ -133,7 +143,7 @@ export default function DashboardLayout({ children, role }: { children: React.Re
                 }`}
               >
                 <link.icon className="w-5 h-5 shrink-0" />
-                <span>{link.label}</span>
+                <span>{t(navLabelKeys[link.label] || link.label)}</span>
               </Link>
             );
           })}
@@ -154,7 +164,7 @@ export default function DashboardLayout({ children, role }: { children: React.Re
             onClick={handleLogout}
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-600 transition-colors w-full"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-4 h-4" /> {t('dashboardNav.signOut')}
           </button>
         </div>
       </aside>
@@ -174,10 +184,11 @@ export default function DashboardLayout({ children, role }: { children: React.Re
             {portalName}
           </div>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             <Link
               to={notifLink}
               className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              title="Notifications"
+              title={t('dashboardNav.notifications')}
             >
               <Bell className="w-5 h-5 text-gray-500" />
               <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -187,7 +198,7 @@ export default function DashboardLayout({ children, role }: { children: React.Re
             <Link
               to={chatLink}
               className="p-2 rounded-lg hover:bg-teal-50 text-teal-600 transition-colors"
-              title="AI Health Assistant"
+              title={t('dashboardNav.aiHealthChat')}
             >
               <MessageCircle className="w-5 h-5" />
             </Link>
@@ -201,7 +212,7 @@ export default function DashboardLayout({ children, role }: { children: React.Re
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
         >
-          {children}
+          <ErrorBoundary level="section">{children}</ErrorBoundary>
         </motion.main>
       </div>
     </div>

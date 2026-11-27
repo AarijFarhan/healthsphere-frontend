@@ -2,22 +2,25 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { HeartPulse, Menu, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { t } = useTranslation();
   const isDashboard = location.pathname.startsWith('/dashboard');
 
   if (isDashboard) return null; // Dashboard has its own sidebar
 
   const navLinks = [
-    { to: '/', label: 'Home' },
-    { to: '/features', label: 'Features' },
-    { to: '/how-it-works', label: 'How It Works' },
+    { to: '/', label: t('nav.home') },
+    { to: '/features', label: t('nav.features') },
+    { to: '/how-it-works', label: t('nav.howItWorks') },
     // { to: '/pricing', label: 'Pricing' },
     // { to: '/about', label: 'About' },
-    { to: '/contact', label: 'Contact' },
+    { to: '/contact', label: t('nav.contact') },
   ];
 
   return (
@@ -49,25 +52,26 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-3">
+            <LanguageSwitcher />
             {isAuthenticated ? (
               <>
                 <Link
                   to={`/dashboard/${user?.role || 'patient'}`}
                   className="btn-primary text-sm !px-4 !py-2"
                 >
-                  Dashboard
+                  {t('nav.dashboard')}
                 </Link>
                 <button onClick={logout} className="btn-ghost text-sm">
-                  Logout
+                  {t('nav.logout')}
                 </button>
               </>
             ) : (
               <>
                 <Link to="/login" className="btn-ghost text-sm">
-                  Log In
+                  {t('nav.login')}
                 </Link>
                 <Link to="/login" className="btn-primary text-sm !px-4 !py-2">
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
               </>
             )}
@@ -100,6 +104,7 @@ export default function Navbar() {
               </Link>
             ))}
             <div className="pt-3 flex gap-2">
+              <LanguageSwitcher className="mr-auto" />
               {isAuthenticated ? (
                 <>
                   <Link
@@ -107,13 +112,13 @@ export default function Navbar() {
                     className="btn-primary text-sm !px-4 !py-2 flex-1 text-center"
                     onClick={() => setOpen(false)}
                   >
-                    Dashboard
+                    {t('nav.dashboard')}
                   </Link>
                   <button
                     onClick={() => { logout(); setOpen(false); }}
                     className="btn-ghost text-sm"
                   >
-                    Logout
+                    {t('nav.logout')}
                   </button>
                 </>
               ) : (
@@ -123,14 +128,14 @@ export default function Navbar() {
                     className="btn-ghost text-sm flex-1 text-center"
                     onClick={() => setOpen(false)}
                   >
-                    Log In
+                    {t('nav.login')}
                   </Link>
                   <Link
                     to="/login"
                     className="btn-primary text-sm !px-4 !py-2 flex-1 text-center"
                     onClick={() => setOpen(false)}
                   >
-                    Get Started
+                    {t('nav.getStarted')}
                   </Link>
                 </>
               )}

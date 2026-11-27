@@ -4,9 +4,12 @@ import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi, patientsApi } from '../../api/endpoints';
 import { Search, Filter, ChevronRight, User, FileText, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 export default function ClinicianPatients() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -23,6 +26,7 @@ export default function ClinicianPatients() {
   }, [search, sort, filter]);
 
   const loadPatients = async () => {
+    setLoading(true);
     try {
       const clinicianId = user?.clinician?.id || 'clinician-1';
       const res = await cliniciansApi.getPatients(clinicianId, { search, sort, filter });
@@ -71,9 +75,7 @@ export default function ClinicianPatients() {
   if (loading) {
     return (
       <DashboardLayout role="clinician">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="table" rows={5} />
       </DashboardLayout>
     );
   }
@@ -86,7 +88,7 @@ export default function ClinicianPatients() {
             onClick={() => setSelectedPatient(null)}
             className="text-sm text-teal-600 hover:underline flex items-center gap-1"
           >
-            ← Back to patient list
+            ← {t('pages.clinicianPatients.back')}
           </button>
 
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -109,7 +111,7 @@ export default function ClinicianPatients() {
           {patientInsights.length > 0 && (
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <Activity className="w-5 h-5 text-purple-600" /> AI Insights
+                <Activity className="w-5 h-5 text-purple-600" /> {t('pages.patientOverview.aiInsights')}
               </h2>
               <div className="space-y-2">
                 {patientInsights.map((ins: any, i: number) => (
@@ -123,7 +125,7 @@ export default function ClinicianPatients() {
 
           {/* Timeline */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Medical History</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('pages.clinicianPatients.recentHistory')}</h2>
             <div className="space-y-3">
               {patientTimeline.map((event: any) => (
                 <div key={event.id} className="flex gap-3 p-3 bg-gray-50 rounded-xl">
@@ -141,11 +143,11 @@ export default function ClinicianPatients() {
 
           {/* Clinician Notes */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Notes</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('pages.clinicianPatients.yourNotes')}</h2>
             <textarea
               className="input-field resize-none mb-3"
               rows={3}
-              placeholder="Add clinical notes..."
+              placeholder={t('pages.clinicianPatients.notesPlaceholder')}
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
             />
@@ -154,7 +156,7 @@ export default function ClinicianPatients() {
               disabled={savingNote || !noteText.trim()}
               className="btn-primary text-sm disabled:opacity-50"
             >
-              {savingNote ? 'Saving...' : 'Save Note'}
+              {savingNote ? t('common.saving') : t('pages.clinicianPatients.saveNote')}
             </button>
           </div>
         </div>
@@ -166,8 +168,8 @@ export default function ClinicianPatients() {
     <DashboardLayout role="clinician">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Patients</h1>
-          <p className="text-sm text-gray-500 mt-1">Search, sort, and manage your patient roster.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.clinicianPatients.title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('pages.clinicianPatients.description')}</p>
         </div>
 
         {/* Controls */}
@@ -177,21 +179,21 @@ export default function ClinicianPatients() {
             <input
               type="text"
               className="input-field !pl-10"
-              placeholder="Search by patient name..."
+              placeholder={t('pages.clinicianPatients.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="input-field !w-auto text-sm !py-2">
-            <option value="recent">Most Recent</option>
-            <option value="name">Name A–Z</option>
+            <option value="recent">{t('pages.clinicianPatients.mostRecent')}</option>
+            <option value="name">{t('pages.clinicianPatients.nameAZ')}</option>
           </select>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="input-field !w-auto text-sm !py-2">
-            <option value="">All Conditions</option>
-            <option value="Hypertension">Hypertension</option>
-            <option value="Type 2 Diabetes">Type 2 Diabetes</option>
-            <option value="Asthma">Asthma</option>
-            <option value="High Cholesterol">High Cholesterol</option>
+            <option value="">{t('pages.patientOverview.conditions')}</option>
+            <option value="Hypertension">{t('coverage.clinicianExtras.conditions.0')}</option>
+            <option value="Type 2 Diabetes">{t('coverage.clinicianExtras.conditions.1')}</option>
+            <option value="Asthma">{t('coverage.clinicianExtras.conditions.2')}</option>
+            <option value="High Cholesterol">{t('coverage.clinicianExtras.conditions.3')}</option>
           </select>
         </div>
 
@@ -228,7 +230,7 @@ export default function ClinicianPatients() {
         {patients.length === 0 && (
           <div className="text-center py-16">
             <User className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">No patients found.</p>
+            <p className="text-gray-500">{t('pages.clinicianPatients.empty')}</p>
           </div>
         )}
       </div>

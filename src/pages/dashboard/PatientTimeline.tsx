@@ -3,6 +3,8 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Activity, FileText, Stethoscope, Syringe, Pill, Camera, NotebookPen, Building } from 'lucide-react';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 const typeIcons: Record<string, any> = {
   visit: Stethoscope,
@@ -24,11 +26,13 @@ const typeColors: Record<string, string> = {
 
 export default function PatientTimeline() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [timeline, setTimeline] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
+      setLoading(true);
       try {
         if (!user?.patient?.id) {
           // Fetch patient by userId
@@ -50,9 +54,7 @@ export default function PatientTimeline() {
   if (loading) {
     return (
       <DashboardLayout role="patient">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="list" rows={5} />
       </DashboardLayout>
     );
   }
@@ -61,8 +63,8 @@ export default function PatientTimeline() {
     <DashboardLayout role="patient">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Medical Timeline</h1>
-          <p className="text-sm text-gray-500 mt-1">Your complete medical narrative across all facilities.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('pages.timeline.title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('pages.timeline.description')}</p>
         </div>
 
         <div className="relative">
@@ -104,7 +106,7 @@ export default function PatientTimeline() {
                     <p className="text-sm text-gray-700 leading-relaxed">{event.content}</p>
                     {event.clinician && (
                       <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                        Clinician: {event.clinician}
+                        {t('coverage.appointments.clinician')}: {event.clinician}
                       </div>
                     )}
                   </div>
@@ -116,7 +118,7 @@ export default function PatientTimeline() {
           {timeline.length === 0 && (
             <div className="text-center py-16">
               <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500">No medical records found.</p>
+              <p className="text-gray-500">{t('coverage.empty.timeline')}</p>
             </div>
           )}
         </div>

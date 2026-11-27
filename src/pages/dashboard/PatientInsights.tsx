@@ -3,6 +3,8 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Brain, TrendingDown, TrendingUp, Minus, AlertTriangle, Sparkles, RefreshCw } from 'lucide-react';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
+import { useTranslation } from 'react-i18next';
 
 const severityColors: Record<string, string> = {
   positive: 'bg-green-50 border-green-200 text-green-700',
@@ -18,11 +20,13 @@ const severityIcons: Record<string, any> = {
 
 export default function PatientInsights() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [insights, setInsights] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
 
   const loadInsights = async () => {
+    setLoading(true);
     try {
       const me = await patientsApi.get(user?.patient?.id || '');
       const res = await patientsApi.insights(me.data.id);
@@ -52,9 +56,7 @@ export default function PatientInsights() {
   if (loading) {
     return (
       <DashboardLayout role="patient">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
-        </div>
+        <LoadingSkeleton variant="list" rows={4} />
       </DashboardLayout>
     );
   }
@@ -64,8 +66,8 @@ export default function PatientInsights() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">AI Health Insights</h1>
-            <p className="text-sm text-gray-500 mt-1">Machine-generated analysis of your health trends and patterns.</p>
+            <h1 className="text-2xl font-bold text-gray-900">{t('pages.insights.title')}</h1>
+            <p className="text-sm text-gray-500 mt-1">{t('pages.insights.description')}</p>
           </div>
           <button
             onClick={handleGenerate}
@@ -77,7 +79,7 @@ export default function PatientInsights() {
             ) : (
               <Sparkles className="w-4 h-4" />
             )}
-            {generating ? 'Analyzing...' : 'Generate New Insights'}
+            {generating ? t('pages.insights.analyzing') : t('pages.insights.generate')}
           </button>
         </div>
 
@@ -129,9 +131,9 @@ export default function PatientInsights() {
         {insights.length === 0 && (
           <div className="text-center py-16">
             <Brain className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 mb-4">No insights generated yet.</p>
+            <p className="text-gray-500 mb-4">{t('coverage.empty.insights')}</p>
             <button onClick={handleGenerate} disabled={generating} className="btn-primary text-sm">
-              {generating ? 'Generating...' : 'Generate my first insights'}
+              {generating ? t('coverage.symptomsExtras.generating') : t('coverage.symptomsExtras.firstInsights')}
             </button>
           </div>
         )}
