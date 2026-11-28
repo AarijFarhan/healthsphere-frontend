@@ -231,6 +231,13 @@
       "phone": "Phone",
       "address": "Address",
       "role": "Role",
+      "specialty": "Specialty",
+      "facility": "Facility",
+      "license": "License No.",
+      "access": "Access Level",
+      "fullAccess": "Full platform access",
+      "status": "Status",
+      "active": "Active",
       "permissions": "Data Sharing Permissions",
       "permissionsDescription": "Control which facilities can access your medical records. Changes take effect immediately."
     }

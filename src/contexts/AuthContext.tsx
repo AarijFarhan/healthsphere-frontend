@@ -5,8 +5,15 @@ interface User {
   id: string;
   email: string;
   role: 'patient' | 'clinician' | 'admin';
-  patient?: { id: string; fullName: string } | null;
-  clinician?: { id: string; fullName: string } | null;
+  patient?: { id: string; fullName: string; [key: string]: any } | null;
+  clinician?: {
+    id: string;
+    fullName: string;
+    specialty?: string;
+    facilityName?: string;
+    licenseNo?: string;
+    [key: string]: any;
+  } | null;
 }
 
 interface AuthContextType {
