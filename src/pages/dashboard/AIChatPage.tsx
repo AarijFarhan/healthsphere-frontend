@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2 } from 'lucide-react';
+import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { patientsApi } from '../../api/endpoints';
+import { aiApi } from '../../api/endpoints';
 import { useTranslation } from 'react-i18next';
 
 interface Message {
@@ -13,13 +13,19 @@ interface Message {
   timestamp: Date;
 }
 
+interface Session {
+  id: string;
+  title: string;
+  updatedAt?: string;
+}
+
 const suggestedPrompts = [
-  { icon: HeartPulse, textKey: 'coverage.chat.prompts.0', category: 'labs' },
-  { icon: Pill, textKey: 'coverage.chat.prompts.1', category: 'medications' },
-  { icon: Stethoscope, textKey: 'coverage.chat.prompts.2', category: 'symptoms' },
-  { icon: FileText, textKey: 'coverage.chat.prompts.3', category: 'summary' },
-  { icon: Brain, textKey: 'coverage.chat.prompts.4', category: 'default' },
-  { icon: Sparkles, textKey: 'coverage.chat.prompts.5', category: 'summary' },
+  { icon: HeartPulse, textKey: 'coverage.chat.prompts.0' },
+  { icon: Pill, textKey: 'coverage.chat.prompts.1' },
+  { icon: Stethoscope, textKey: 'coverage.chat.prompts.2' },
+  { icon: FileText, textKey: 'coverage.chat.prompts.3' },
+  { icon: Brain, textKey: 'coverage.chat.prompts.4' },
+  { icon: Sparkles, textKey: 'coverage.chat.prompts.5' },
 ];
 
 export default function AIChatPage() {
@@ -29,85 +35,141 @@ export default function AIChatPage() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [loadingSessions, setLoadingSessions] = useState(true);
+  const [error, setError] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const role: 'patient' | 'clinician' | 'admin' = user?.role || 'patient';
   const displayName = user?.patient?.fullName || user?.clinician?.fullName || user?.email?.split('@')[0] || t('coverage.chat.defaultName');
 
+  const welcomeMessage = (): Message => ({
+    id: 'welcome',
+    role: 'assistant',
+    content: t('coverage.chat.welcome', { name: displayName }),
+    timestamp: new Date(),
+  });
+
+  const fetchSessions = async (): Promise<Session[]> => {
+    const res = await aiApi.sessions();
+    return res.data?.data || res.data?.items || [];
+  };
+
+  const fetchMessages = async (id: string): Promise<Message[]> => {
+    const res = await aiApi.messages(id);
+    const items = res.data?.data || res.data?.items || [];
+    return items.map((m: any) => ({
+      id: m.id,
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.content,
+      timestamp: new Date(m.createdAt),
+    }));
+  };
+
   useEffect(() => {
-    // Welcome message
-    setMessages([{
-      id: 'welcome',
-      role: 'assistant',
-      content: t('coverage.chat.welcome', { name: displayName }),
-      timestamp: new Date(),
-    }]);
-  }, [user, displayName, i18n.language, t]);
+    let active = true;
+    const init = async () => {
+      setLoadingSessions(true);
+      setError(false);
+      try {
+        const items = await fetchSessions();
+        if (!active) return;
+        setSessions(items);
+        if (items.length > 0) {
+          setSessionId(items[0].id);
+          setMessages(await fetchMessages(items[0].id));
+        } else {
+          setMessages([welcomeMessage()]);
+        }
+      } catch (err) {
+        console.error('Failed to load chat sessions:', err);
+        if (active) {
+          setError(true);
+          setMessages([welcomeMessage()]);
+        }
+      } finally {
+        if (active) setLoadingSessions(false);
+      }
+    };
+    init();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    setMessages((prev) => prev.length === 1 && prev[0].id === 'welcome' ? [welcomeMessage()] : prev);
+  }, [i18n.language, displayName]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const sendMessage = async (text?: string, answerCategory?: string) => {
-    const msg = text || input.trim();
-    if (!msg || loading) return;
+  const selectSession = async (id: string) => {
+    if (!id) {
+      setSessionId(null);
+      setMessages([welcomeMessage()]);
+      setError(false);
+      return;
+    }
+    setSessionId(id);
+    setLoadingSessions(true);
+    setError(false);
+    try {
+      setMessages(await fetchMessages(id));
+    } catch (err) {
+      console.error('Failed to load chat messages:', err);
+      setError(true);
+    } finally {
+      setLoadingSessions(false);
+    }
+  };
 
-    const userMsg: Message = { id: Date.now().toString(), role: 'user', content: msg, timestamp: new Date() };
+  const sendMessage = async (text?: string) => {
+    const msg = (text ?? input).trim();
+    if (!msg || loading || loadingSessions) return;
+
+    const userMsg: Message = { id: crypto.randomUUID(), role: 'user', content: msg, timestamp: new Date() };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
-
-    // Simulate AI response
-    await new Promise((r) => setTimeout(r, 800 + Math.random() * 1500));
-
-    const aiReply = generateSimulatedReply(msg, answerCategory);
-    const aiMsg: Message = { id: (Date.now() + 1).toString(), role: 'assistant', content: aiReply, timestamp: new Date() };
-    setMessages((prev) => [...prev, aiMsg]);
-    setLoading(false);
-  };
-
-  const generateSimulatedReply = (msg: string, answerCategory?: string): string => {
-    const lower = msg.toLowerCase();
-    const answer = (category: string) => t(`coverage.chat.answers.${category}`);
-
-    if (answerCategory === 'labs' || lower.includes('lab') || lower.includes('result') || lower.includes('test') || /لیب|نتائج|ٹیسٹ/.test(msg)) {
-      return answer('labs');
+    setError(false);
+    try {
+      const res = await aiApi.chat({ message: msg, sessionId: sessionId || undefined });
+      const data = res.data || {};
+      if (data.sessionId) {
+        const wasNewSession = !sessionId;
+        setSessionId(data.sessionId);
+        if (wasNewSession) {
+          try {
+            setSessions(await fetchSessions());
+          } catch (err) {
+            console.error('Failed to refresh chat sessions:', err);
+          }
+        }
+      }
+      setMessages((prev) => [...prev, {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: typeof data.reply === 'string' ? data.reply : '',
+        timestamp: new Date(),
+      }]);
+    } catch (err) {
+      console.error('Failed to send message:', err);
+      setError(true);
+    } finally {
+      setLoading(false);
     }
-
-    if (answerCategory === 'medications' || lower.includes('medication') || lower.includes('drug') || lower.includes('side effect') || /ادویات|دوا|مضر اثر/.test(msg)) {
-      return answer('medications');
-    }
-
-    if (answerCategory === 'symptoms' || lower.includes('symptom') || lower.includes('headache') || lower.includes('pain') || /علامات|سر درد|درد/.test(msg)) {
-      return answer('symptoms');
-    }
-
-    if (answerCategory === 'summary' || lower.includes('summar') || lower.includes('overview') || lower.includes('history') || /خلاصہ|تاریخ/.test(msg)) {
-      return answer('summary');
-    }
-
-    if (lower.includes('diet') || lower.includes('food') || lower.includes('nutrition') || /غذا|کھانے|خوراک/.test(msg)) {
-      return answer('diet');
-    }
-
-    return answer('default');
   };
 
   const clearChat = () => {
-    setMessages([{
-      id: 'welcome',
-      role: 'assistant',
-      content: t('coverage.chat.cleared'),
-      timestamp: new Date(),
-    }]);
+    setMessages([welcomeMessage()]);
     setSessionId(null);
+    setInput('');
+    setError(false);
   };
 
   return (
     <DashboardLayout role={role}>
       <div className="max-w-4xl mx-auto h-[calc(100vh-8rem)] flex flex-col">
-        {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -116,12 +178,34 @@ export default function AIChatPage() {
             </h1>
             <p className="text-sm text-gray-500">{t('pages.chat.description')}</p>
           </div>
-          <button onClick={clearChat} className="btn-ghost text-sm flex items-center gap-1">
-            <RefreshCw className="w-4 h-4" /> {t('pages.chat.clear')}
-          </button>
+          <div className="flex items-center gap-2">
+            <select
+              value={sessionId || ''}
+              onChange={(e) => selectSession(e.target.value)}
+              disabled={loadingSessions || loading}
+              className="input-field text-sm !py-2 !w-auto max-w-[200px]"
+            >
+              <option value="">{t('pages.chat.clear')}</option>
+              {sessions.map((s) => (
+                <option key={s.id} value={s.id}>{s.title}</option>
+              ))}
+            </select>
+            <button onClick={clearChat} className="btn-ghost text-sm flex items-center gap-1">
+              <RefreshCw className="w-4 h-4" /> {t('pages.chat.clear')}
+            </button>
+          </div>
         </div>
 
-        {/* Messages */}
+        {error && (
+          <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-800">
+            <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+            <div>
+              <div className="font-semibold">{t('errors.sectionTitle')}</div>
+              <p className="mt-0.5">{t('errors.description')}</p>
+            </div>
+          </div>
+        )}
+
         <div className="flex-1 overflow-y-auto space-y-4 mb-4 pr-2">
           <AnimatePresence>
             {messages.map((msg) => (
@@ -181,7 +265,6 @@ export default function AIChatPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Suggested prompts */}
         {messages.length <= 1 && (
           <div className="mb-4">
             <p className="text-xs text-gray-500 mb-2">{t('coverage.chat.suggested')}</p>
@@ -192,7 +275,7 @@ export default function AIChatPage() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  onClick={() => sendMessage(t(p.textKey), p.category)}
+                  onClick={() => sendMessage(t(p.textKey))}
                   className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 hover:border-teal-300 hover:bg-teal-50 transition-all"
                 >
                   <p.icon className="w-4 h-4 text-teal-600" />
@@ -203,21 +286,19 @@ export default function AIChatPage() {
           </div>
         )}
 
-        {/* Input */}
         <div className="relative">
           <input
-            ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
             placeholder={t('coverage.chat.placeholder')}
             className="input-field !pr-12 !py-3.5 !rounded-2xl !border-gray-300 focus:!border-teal-500"
-            disabled={loading}
+            disabled={loading || loadingSessions}
           />
           <button
             onClick={() => sendMessage()}
-            disabled={loading || !input.trim()}
+            disabled={loading || loadingSessions || !input.trim()}
             className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}

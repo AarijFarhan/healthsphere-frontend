@@ -2,71 +2,92 @@ import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi, patientsApi } from '../../api/endpoints';
-import { Search, Filter, ChevronRight, User, FileText, Activity } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search, ChevronRight, User, FileText, Activity } from 'lucide-react';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { useTranslation } from 'react-i18next';
 
 export default function ClinicianPatients() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const role = (user?.role || 'clinician') as 'clinician' | 'admin';
+  const clinicianId = user?.clinician?.id;
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('recent');
   const [filter, setFilter] = useState('');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
   const [patientTimeline, setPatientTimeline] = useState<any[]>([]);
   const [patientInsights, setPatientInsights] = useState<any[]>([]);
+  const [patientNotes, setPatientNotes] = useState<any[]>([]);
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
+  const [noteStatus, setNoteStatus] = useState('');
 
   useEffect(() => {
+    const loadPatients = async () => {
+      if (role !== 'admin' && !clinicianId) {
+        setError('Clinician profile not found.');
+        setPatients([]);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        if (role === 'admin') {
+          const res = await patientsApi.list({ search, limit: 100 });
+          let rows = res.data?.data || res.data?.items || [];
+          if (filter) rows = rows.filter((patient: any) => (patient.chronicConditions || []).includes(filter));
+          if (sort === 'name') rows = [...rows].sort((a: any, b: any) => a.fullName.localeCompare(b.fullName));
+          setPatients(rows);
+        } else {
+          const res = await cliniciansApi.getPatients(clinicianId as string, { search, sort, filter });
+          setPatients(res.data?.data || res.data?.items || []);
+        }
+      } catch {
+        setError(t('pages.clinicianDashboard.loadError'));
+        setPatients([]);
+      } finally {
+        setLoading(false);
+      }
+    };
     loadPatients();
-  }, [search, sort, filter]);
+  }, [role, clinicianId, search, sort, filter, t]);
 
-  const loadPatients = async () => {
-    setLoading(true);
-    try {
-      const clinicianId = user?.clinician?.id || 'clinician-1';
-      const res = await cliniciansApi.getPatients(clinicianId, { search, sort, filter });
-      setPatients(res.data);
-    } catch (err) {
-      // Mock fallback
-      setPatients([
-        { id: 'p-1', fullName: 'Ahmed Khan', chronicConditions: ['Hypertension', 'Type 2 Diabetes'], _count: { medicalRecords: 10, appointments: 3 } },
-        { id: 'p-2', fullName: 'Jane Doe', chronicConditions: ['Asthma'], _count: { medicalRecords: 2, appointments: 1 } },
-        { id: 'p-3', fullName: 'Mike Wilson', chronicConditions: ['High Cholesterol', 'Arthritis'], _count: { medicalRecords: 2, appointments: 1 } },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const conditionOptions = [...new Set(patients.flatMap((p: any) => p.chronicConditions || []))].sort();
 
   const viewPatient = async (patient: any) => {
     setSelectedPatient(patient);
+    setNoteStatus('');
     try {
-      const [tl, ins] = await Promise.all([
+      const [tl, ins, notes] = await Promise.all([
         patientsApi.timeline(patient.id),
         patientsApi.insights(patient.id),
+        cliniciansApi.getNotes(patient.id),
       ]);
-      setPatientTimeline(tl.data.slice(0, 5));
-      setPatientInsights(ins.data);
-    } catch (err) {
+      setPatientTimeline((tl.data?.data || tl.data?.items || []).slice(0, 5));
+      setPatientInsights(ins.data?.data || ins.data?.items || []);
+      setPatientNotes(notes.data?.data || notes.data?.items || []);
+    } catch {
       setPatientTimeline([]);
       setPatientInsights([]);
+      setPatientNotes([]);
     }
   };
 
   const addNote = async () => {
     if (!noteText.trim() || !selectedPatient) return;
     setSavingNote(true);
+    setNoteStatus('');
     try {
-      await cliniciansApi.addNote(selectedPatient.id, noteText);
+      await cliniciansApi.addNote(selectedPatient.id, noteText.trim());
+      const notesRes = await cliniciansApi.getNotes(selectedPatient.id);
+      setPatientNotes(notesRes.data?.data || notesRes.data?.items || []);
       setNoteText('');
-      alert('Note saved!');
-    } catch (err) {
-      console.error('Failed to save note:', err);
+      setNoteStatus('Note saved.');
+    } catch {
+      setNoteStatus('Failed to save note.');
     } finally {
       setSavingNote(false);
     }
@@ -74,7 +95,7 @@ export default function ClinicianPatients() {
 
   if (loading) {
     return (
-      <DashboardLayout role="clinician">
+      <DashboardLayout role={role}>
         <LoadingSkeleton variant="table" rows={5} />
       </DashboardLayout>
     );
@@ -82,7 +103,7 @@ export default function ClinicianPatients() {
 
   if (selectedPatient) {
     return (
-      <DashboardLayout role="clinician">
+      <DashboardLayout role={role}>
         <div className="space-y-6">
           <button
             onClick={() => setSelectedPatient(null)}
@@ -115,7 +136,7 @@ export default function ClinicianPatients() {
               </h2>
               <div className="space-y-2">
                 {patientInsights.map((ins: any, i: number) => (
-                  <div key={i} className="bg-purple-50 rounded-xl p-3 text-sm text-purple-800">
+                  <div key={ins.id || i} className="bg-purple-50 rounded-xl p-3 text-sm text-purple-800">
                     {ins.insightText}
                   </div>
                 ))}
@@ -144,6 +165,24 @@ export default function ClinicianPatients() {
           {/* Clinician Notes */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('pages.clinicianPatients.yourNotes')}</h2>
+            {patientNotes.length > 0 && (
+              <div className="space-y-2 mb-4">
+                {patientNotes.map((note: any) => (
+                  <div key={note.id} className="bg-gray-50 rounded-xl p-3 text-sm text-gray-700">
+                    {note.noteText}
+                    <div className="text-xs text-gray-500 mt-1">
+                      {note.clinician?.fullName && `${note.clinician.fullName} · `}
+                      {new Date(note.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {noteStatus && (
+              <div className={`text-xs mb-2 ${noteStatus === 'Note saved.' ? 'text-green-600' : 'text-red-600'}`}>
+                {noteStatus}
+              </div>
+            )}
             <textarea
               className="input-field resize-none mb-3"
               rows={3}
@@ -165,12 +204,16 @@ export default function ClinicianPatients() {
   }
 
   return (
-    <DashboardLayout role="clinician">
+    <DashboardLayout role={role}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('pages.clinicianPatients.title')}</h1>
           <p className="text-sm text-gray-500 mt-1">{t('pages.clinicianPatients.description')}</p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+        )}
 
         {/* Controls */}
         <div className="flex flex-col sm:flex-row gap-3">
@@ -190,10 +233,9 @@ export default function ClinicianPatients() {
           </select>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="input-field !w-auto text-sm !py-2">
             <option value="">{t('pages.patientOverview.conditions')}</option>
-            <option value="Hypertension">{t('coverage.clinicianExtras.conditions.0')}</option>
-            <option value="Type 2 Diabetes">{t('coverage.clinicianExtras.conditions.1')}</option>
-            <option value="Asthma">{t('coverage.clinicianExtras.conditions.2')}</option>
-            <option value="High Cholesterol">{t('coverage.clinicianExtras.conditions.3')}</option>
+            {conditionOptions.map((condition) => (
+              <option key={condition} value={condition}>{condition}</option>
+            ))}
           </select>
         </div>
 
@@ -219,8 +261,8 @@ export default function ClinicianPatients() {
                 </div>
               </div>
               <div className="flex items-center gap-4 text-xs text-gray-500">
-                <span>{p._count?.medicalRecords || 0} records</span>
-                <span>{p._count?.appointments || 0} appts</span>
+                <span>{p._count?.medicalRecords ?? '—'} records</span>
+                <span>{p._count?.appointments ?? '—'} appts</span>
                 <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-teal-600 transition-colors" />
               </div>
             </button>

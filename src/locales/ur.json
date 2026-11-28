@@ -16,6 +16,12 @@
     "overview": "جائزہ",
     "dashboard": "ڈیش بورڈ",
     "aiHealthChat": "اے آئی ہیلتھ چیٹ",
+    "aiAssistant": "اے آئی معاون",
+    "timeline": "ٹائم لائن",
+    "labResults": "لیب نتائج",
+    "aiInsights": "اے آئی بصیرت",
+    "documents": "دستاویزات",
+    "appointments": "اپائنٹمنٹس",
     "patients": "مریض",
     "analytics": "تجزیات",
     "medications": "ادویات",
@@ -23,6 +29,11 @@
     "reports": "رپورٹس",
     "notifications": "اطلاعات",
     "settings": "ترتیبات",
+    "users": "صارفین",
+    "clinicians": "معالج",
+    "facilities": "سہولیات",
+    "medicalRecords": "طبی ریکارڈ",
+    "aiChatSessions": "اے آئی چیٹ سیشنز",
     "patientPortal": "مریض پورٹل",
     "clinicianPortal": "معالج پورٹل",
     "adminPanel": "ایڈمن پینل",
@@ -52,7 +63,15 @@
     "markAllRead": "تمام کو پڑھا ہوا نشان زد کریں",
     "send": "پیغام بھیجیں",
     "sending": "بھیجا جا رہا ہے...",
-    "tryAgain": "دوبارہ کوشش کریں"
+    "tryAgain": "دوبارہ کوشش کریں",
+    "back": "واپس",
+    "search": "تلاش کریں",
+    "noData": "کوئی ریکارڈ نہیں ملا۔",
+    "previous": "پچھلا",
+    "next": "اگلا"
+  },
+  "adminResource": {
+    "details": "ریکارڈ کی تفصیل"
   },
   "roles": {
     "patient": "مریض",

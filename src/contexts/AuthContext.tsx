@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import { authApi } from '../api/endpoints';
 
 interface User {
   id: string;
@@ -26,37 +27,11 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
 });
 
-// ── Demo user data (matches seed) ──
-const DEMO_USERS: Record<string, User> = {
-  'patient@demo.com': {
-    id: 'patient-demo-id',
-    email: 'patient@demo.com',
-    role: 'patient',
-    patient: { id: 'patient-1-id', fullName: 'Ahmed Khan' },
-    clinician: null,
-  },
-  'clinician@demo.com': {
-    id: 'clinician-demo-id',
-    email: 'clinician@demo.com',
-    role: 'clinician',
-    patient: null,
-    clinician: { id: 'clinician-1-id', fullName: 'Dr. Sarah Williams' },
-  },
-  'admin@demo.com': {
-    id: 'admin-demo-id',
-    email: 'admin@demo.com',
-    role: 'admin',
-    patient: null,
-    clinician: null,
-  },
-};
-
-// ── Helper: restore user from localStorage (synchronous) ──
 function restoreUser(): User | null {
   try {
     const token = localStorage.getItem('hs_token');
     const saved = localStorage.getItem('hs_user');
-    if (!token || !saved) return null;
+    if (!token || token === 'demo-jwt-token' || !saved) return null;
 
     const parsed = JSON.parse(saved) as User;
     const savedProfile = localStorage.getItem('hs_profile');
@@ -67,15 +42,19 @@ function restoreUser(): User | null {
     }
     return parsed;
   } catch {
-    localStorage.removeItem('hs_token');
-    localStorage.removeItem('hs_user');
-    localStorage.removeItem('hs_profile');
+    clearSession();
     return null;
   }
 }
 
-function persistSession(u: User) {
-  localStorage.setItem('hs_token', 'demo-jwt-token');
+function clearSession() {
+  localStorage.removeItem('hs_token');
+  localStorage.removeItem('hs_user');
+  localStorage.removeItem('hs_profile');
+}
+
+function persistSession(u: User, token: string) {
+  localStorage.setItem('hs_token', token);
   const { patient, clinician, ...core } = u;
   localStorage.setItem('hs_user', JSON.stringify(core));
   if (patient) localStorage.setItem('hs_profile', JSON.stringify(patient));
@@ -83,72 +62,79 @@ function persistSession(u: User) {
   else localStorage.removeItem('hs_profile');
 }
 
+function toUser(data: any): User {
+  return {
+    id: data.id,
+    email: data.email,
+    role: data.role,
+    patient: data.patient || null,
+    clinician: data.clinician || null,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Initialize from localStorage synchronously via lazy initializer — NO loading flash
   const [user, setUser] = useState<User | null>(restoreUser);
-  const [loading, setLoading] = useState(false); // starts false since init is sync
+  const [loading, setLoading] = useState(false);
   const mountedRef = useRef(true);
 
-  // Cleanup on unmount
   useEffect(() => {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
 
-  const setUserAndPersist = useCallback((u: User | null) => {
+  useEffect(() => {
+    if (!localStorage.getItem('hs_token')) return;
+    authApi.me()
+      .then((res) => {
+        const verified = toUser(res.data);
+        if (mountedRef.current) {
+          persistSession(verified, localStorage.getItem('hs_token') as string);
+          setUser(verified);
+        }
+      })
+      .catch(() => {
+        clearSession();
+        if (mountedRef.current) setUser(null);
+      });
+  }, []);
+
+  const setUserAndPersist = useCallback((u: User | null, token?: string) => {
     if (!mountedRef.current) return;
     if (u) {
-      persistSession(u);
+      persistSession(u, token || localStorage.getItem('hs_token') || '');
       setUser(u);
     } else {
-      localStorage.removeItem('hs_token');
-      localStorage.removeItem('hs_user');
-      localStorage.removeItem('hs_profile');
+      clearSession();
       setUser(null);
     }
   }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<User> => {
     setLoading(true);
-    // Small delay so loading state is visible in LoginPage
-    await new Promise((r) => setTimeout(r, 300));
+    try {
+      const auth = await authApi.login(email, password);
+      const token = auth.data.accessToken;
+      localStorage.setItem('hs_token', token);
 
-    const demoUser = DEMO_USERS[email];
-    const finalUser = demoUser || {
-      id: 'fallback-id',
-      email,
-      role: (email.includes('clinician') ? 'clinician' : email.includes('admin') ? 'admin' : 'patient') as User['role'],
-      patient: email.includes('clinician') || email.includes('admin') ? null : { id: 'patient-1-id', fullName: 'Demo User' },
-      clinician: email.includes('clinician') ? { id: 'clinician-1-id', fullName: 'Dr. Demo' } : null,
-    };
-
-    if (mountedRef.current) {
-      persistSession(finalUser);
-      setUser(finalUser);
-      setLoading(false);
-    }
-    return finalUser;
-  }, []);
-
-  const loginDemo = useCallback(async (email: string): Promise<User> => {
-    const demoUser = DEMO_USERS[email];
-    if (demoUser) {
-      setLoading(true);
-      await new Promise((r) => setTimeout(r, 200));
-      if (mountedRef.current) {
-        persistSession(demoUser);
-        setUser(demoUser);
-        setLoading(false);
+      let verified: User;
+      try {
+        verified = toUser((await authApi.me()).data);
+      } catch {
+        verified = toUser(auth.data.user);
       }
-      return demoUser;
+
+      setUserAndPersist(verified, token);
+      return verified;
+    } finally {
+      if (mountedRef.current) setLoading(false);
     }
-    return login(email, 'demo123');
-  }, [login]);
+  }, [setUserAndPersist]);
+
+  const loginDemo = useCallback(async (email: string): Promise<User> =>
+    login(email, 'demo123'), [login]);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('hs_token');
-    localStorage.removeItem('hs_user');
-    localStorage.removeItem('hs_profile');
+    clearSession();
     if (mountedRef.current) setUser(null);
   }, []);
 

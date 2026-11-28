@@ -1,29 +1,42 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { documentsApi } from '../../api/endpoints';
-import { Upload, FileText, Clock, CheckCircle, XCircle, Loader2, Scan } from 'lucide-react';
+import { Upload, FileText, Clock, CheckCircle, XCircle, Loader2, Scan, Eye, Trash2, AlertTriangle } from 'lucide-react';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { useTranslation } from 'react-i18next';
+
+function extractItems(value: any): any[] {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.data)) return value.data;
+  if (Array.isArray(value?.items)) return value.items;
+  return [];
+}
 
 export default function PatientDocuments() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const patientId = user?.patient?.id;
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const patientId = user?.patient?.id || 'patient-1-id';
 
   const loadDocs = async () => {
+    if (!patientId) {
+      setError(t('errors.sectionTitle'));
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    setError('');
     try {
       const res = await documentsApi.list(patientId);
-      setDocuments(res.data || []);
+      setDocuments(extractItems(res.data));
     } catch {
       setError(t('pages.documents.loadingError'));
     } finally {
@@ -36,43 +49,79 @@ export default function PatientDocuments() {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, []);
+  }, [patientId, reloadKey, t]);
 
-  const pollDocument = (id: string) => {
+  const pollDocument = (id: string, clearUploading = true) => {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
       try {
         const res = await documentsApi.get(id);
         const updated = res.data;
-        setDocuments((prev) => prev.map((doc) => (doc.id === id ? updated : doc)));
+        setDocuments((prev) => prev.map((doc) => (doc.id === id ? { ...doc, ...updated } : doc)));
         if (updated.ocrStatus !== 'processing') {
           if (pollRef.current) clearInterval(pollRef.current);
           pollRef.current = null;
-          setUploading(false);
+          if (clearUploading) setUploading(false);
         }
       } catch {
         if (pollRef.current) clearInterval(pollRef.current);
         pollRef.current = null;
-        setUploading(false);
+        if (clearUploading) setUploading(false);
         setError(t('pages.documents.ocrError'));
       }
     }, 1500);
   };
 
   const handleUpload = async (file: File) => {
+    if (!patientId) {
+      setError(t('errors.sectionTitle'));
+      return;
+    }
     setUploading(true);
-    setUploadProgress(10);
     setError('');
     try {
       const formData = new FormData();
       formData.append('file', file);
       const res = await documentsApi.upload(patientId, formData);
-      setUploadProgress(100);
       setDocuments((prev) => [res.data, ...prev]);
       pollDocument(res.data.id);
     } catch {
       setError(t('pages.documents.uploadError'));
       setUploading(false);
+    }
+  };
+
+  const handleView = async (doc: any) => {
+    setError('');
+    try {
+      const res = await documentsApi.get(doc.id);
+      const updated = res.data;
+      setDocuments((prev) => prev.map((item) => (item.id === doc.id ? { ...item, ...updated } : item)));
+      if (updated.fileUrl) window.open(updated.fileUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      setError(t('pages.documents.loadingError'));
+    }
+  };
+
+  const handleOcr = async (doc: any) => {
+    setError('');
+    try {
+      const res = await documentsApi.runOcr(doc.id);
+      const updated = res.data;
+      setDocuments((prev) => prev.map((item) => (item.id === doc.id ? { ...item, ...updated } : item)));
+      if (updated.ocrStatus === 'processing') pollDocument(doc.id, false);
+    } catch {
+      setError(t('pages.documents.ocrError'));
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setError('');
+    try {
+      await documentsApi.remove(id);
+      setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+    } catch {
+      setError(t('pages.documents.loadingError'));
     }
   };
 
@@ -115,7 +164,10 @@ export default function PatientDocuments() {
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</span>
+            <button onClick={() => setReloadKey((key) => key + 1)} className="text-xs underline">{t('common.tryAgain')}</button>
+          </div>
         )}
 
         {/* Upload area */}
@@ -142,13 +194,9 @@ export default function PatientDocuments() {
             <div>
               <Loader2 className="w-10 h-10 text-teal-600 animate-spin mx-auto mb-3" />
               <p className="text-sm font-medium text-gray-700">{t('coverage.documents.uploading')}</p>
-              <div className="w-full max-w-xs mx-auto mt-3 bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-teal-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${uploadProgress}%` }}
-                />
+              <div className="w-full max-w-xs mx-auto mt-3 bg-gray-200 rounded-full h-2 overflow-hidden">
+                <div className="bg-teal-600 h-full w-1/3 rounded-full animate-pulse" />
               </div>
-              <p className="text-xs text-gray-500 mt-2">{uploadProgress}%</p>
             </div>
           ) : (
             <div>
@@ -197,6 +245,29 @@ export default function PatientDocuments() {
                       {t('coverage.documentsExtras.processing')}
                     </div>
                   )}
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => handleView(doc)}
+                    title={t('common.view', { defaultValue: 'View' })}
+                    className="p-1.5 rounded-lg hover:bg-teal-50 text-gray-400 hover:text-teal-600 transition-colors"
+                  >
+                    <Eye className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleOcr(doc)}
+                    title={t('common.runOcr', { defaultValue: 'Run OCR' })}
+                    className="p-1.5 rounded-lg hover:bg-blue-50 text-gray-400 hover:text-blue-600 transition-colors"
+                  >
+                    <Scan className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(doc.id)}
+                    title={t('common.delete', { defaultValue: 'Delete' })}
+                    className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>

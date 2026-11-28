@@ -16,6 +16,12 @@
     "overview": "Overview",
     "dashboard": "Dashboard",
     "aiHealthChat": "AI Health Chat",
+    "aiAssistant": "AI Assistant",
+    "timeline": "Timeline",
+    "labResults": "Lab Results",
+    "aiInsights": "AI Insights",
+    "documents": "Documents",
+    "appointments": "Appointments",
     "patients": "Patients",
     "analytics": "Analytics",
     "medications": "Medications",
@@ -23,6 +29,11 @@
     "reports": "Reports",
     "notifications": "Notifications",
     "settings": "Settings",
+    "users": "Users",
+    "clinicians": "Clinicians",
+    "facilities": "Facilities",
+    "medicalRecords": "Medical Records",
+    "aiChatSessions": "AI Chat Sessions",
     "patientPortal": "Patient Portal",
     "clinicianPortal": "Clinician Portal",
     "adminPanel": "Admin Panel",
@@ -52,7 +63,15 @@
     "markAllRead": "Mark All as Read",
     "send": "Send Message",
     "sending": "Sending...",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "back": "Back",
+    "search": "Search",
+    "noData": "No records found.",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "adminResource": {
+    "details": "Record details"
   },
   "roles": {
     "patient": "Patient",

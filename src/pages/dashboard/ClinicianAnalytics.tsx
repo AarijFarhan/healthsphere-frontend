@@ -11,15 +11,21 @@ import { useTranslation } from 'react-i18next';
 export default function ClinicianAnalytics() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const clinicianId = user?.clinician?.id;
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const load = async () => {
+      if (!clinicianId) {
+        setError('Clinician profile not found.');
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       try {
-        const res = await cliniciansApi.analytics(user?.clinician?.id || 'clinician-1-id');
+        const res = await cliniciansApi.analytics(clinicianId);
         setData(res.data);
       } catch {
         setError('Unable to load analytics data.');
@@ -28,14 +34,9 @@ export default function ClinicianAnalytics() {
       }
     };
     load();
-  }, []);
+  }, [clinicianId]);
 
-  const kpis = data?.kpis || {
-    avgTimeToDx: { value: '0', unit: 'days', trend: '→ 0%' },
-    redundantTestsReduced: { value: '0', unit: '%', trend: '→ 0%' },
-    monthlyPatientVolume: { value: '0', unit: '', trend: '→ 0%' },
-    aiAssistedDiagnoses: { value: '0', unit: '', trend: '→ 0%' },
-  };
+  const kpis = data?.kpis;
   const chartData = data?.monthly || [];
 
   if (loading) {
@@ -60,22 +61,22 @@ export default function ClinicianAnalytics() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { label: t('pages.analytics.avgTimeToDiagnosis'), ...kpis.avgTimeToDx, icon: Clock, color: 'text-green-600 bg-green-50' },
-            { label: t('pages.analytics.redundantTestsReduced'), ...kpis.redundantTestsReduced, icon: TrendingDown, color: 'text-teal-600 bg-teal-50' },
-            { label: t('pages.analytics.monthlyPatientVolume'), ...kpis.monthlyPatientVolume, icon: Activity, color: 'text-blue-600 bg-blue-50' },
-            { label: t('pages.analytics.aiAssistedDiagnoses'), ...kpis.aiAssistedDiagnoses, icon: Zap, color: 'text-purple-600 bg-purple-50' },
+            { label: t('pages.analytics.avgTimeToDiagnosis'), value: kpis?.avgTimeToDx?.value, unit: kpis?.avgTimeToDx?.unit, trend: kpis?.avgTimeToDx?.trend, icon: Clock, color: 'text-green-600 bg-green-50' },
+            { label: t('pages.analytics.redundantTestsReduced'), value: kpis?.redundantTestsReduced?.value, unit: kpis?.redundantTestsReduced?.unit, trend: kpis?.redundantTestsReduced?.trend, icon: TrendingDown, color: 'text-teal-600 bg-teal-50' },
+            { label: t('pages.analytics.monthlyPatientVolume'), value: kpis?.monthlyPatientVolume?.value, unit: kpis?.monthlyPatientVolume?.unit, trend: kpis?.monthlyPatientVolume?.trend, icon: Activity, color: 'text-blue-600 bg-blue-50' },
+            { label: t('pages.analytics.aiAssistedDiagnoses'), value: kpis?.aiAssistedDiagnoses?.value, unit: kpis?.aiAssistedDiagnoses?.unit, trend: kpis?.aiAssistedDiagnoses?.trend, icon: Zap, color: 'text-purple-600 bg-purple-50' },
           ].map((kpi, i) => (
             <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
               <div className={`w-10 h-10 ${kpi.color} rounded-xl flex items-center justify-center mb-3`}>
                 <kpi.icon className="w-5 h-5" />
               </div>
               <div className="text-2xl font-bold text-gray-900">
-                {kpi.value}{kpi.unit}
+                {kpi.value ?? '—'}{kpi.unit || ''}
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-xs text-gray-500">{kpi.label}</span>
-                <span className={`text-xs font-medium ${kpi.trend.startsWith('↑') ? 'text-green-600' : 'text-teal-600'}`}>
-                  {kpi.trend}
+                <span className={`text-xs font-medium ${kpi.trend?.startsWith('↑') ? 'text-green-600' : 'text-teal-600'}`}>
+                  {kpi.trend || ''}
                 </span>
               </div>
             </div>

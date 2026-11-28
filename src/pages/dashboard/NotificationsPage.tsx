@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
+import { notificationsApi } from '../../api/endpoints';
 import { Bell, CheckCircle, Info, AlertTriangle, XCircle, Clock, Inbox } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
 
 interface Notification {
   id: string;
+  title: string;
+  body: string;
   type: string;
   isRead: boolean;
   link?: string;
@@ -16,22 +20,81 @@ interface Notification {
 export default function NotificationsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const [notifications, setNotifications] = useState<Notification[]>([
-    { id: '1', type: 'info', isRead: false, link: '/dashboard/patient/labs', createdAt: new Date(Date.now() - 3600000).toISOString() },
-    { id: '2', type: 'alert', isRead: false, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 7200000).toISOString() },
-    { id: '3', type: 'success', isRead: true, link: '/dashboard/patient/insights', createdAt: new Date(Date.now() - 86400000).toISOString() },
-    { id: '4', type: 'success', isRead: true, link: '/dashboard/patient/documents', createdAt: new Date(Date.now() - 86400000 * 2).toISOString() },
-    { id: '5', type: 'warning', isRead: false, link: '/dashboard/patient/medications', createdAt: new Date(Date.now() - 86400000 * 3).toISOString() },
-    { id: '6', type: 'info', isRead: true, link: '/dashboard/patient/settings', createdAt: new Date(Date.now() - 86400000 * 4).toISOString() },
-    { id: '7', type: 'alert', isRead: true, link: '/dashboard/patient/appointments', createdAt: new Date(Date.now() - 86400000 * 5).toISOString() },
-  ]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const role: 'patient' | 'clinician' | 'admin' = user?.role || 'patient';
+
+  const loadUnreadCount = async (items: Notification[]) => {
+    try {
+      const res = await notificationsApi.unreadCount();
+      const value = typeof res.data === 'number' ? res.data : res.data?.count ?? res.data?.unreadCount;
+      if (typeof value === 'number') {
+        setUnreadCount(value);
+        return;
+      }
+    } catch (err) {
+      console.error('Failed to load unread notification count:', err);
+    }
+    setUnreadCount(items.filter((n) => !n.isRead).length);
+  };
+
+  const load = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await notificationsApi.list();
+      const items: Notification[] = res.data?.data || res.data?.items || [];
+      setNotifications(items);
+      setUnreadCount(items.filter((n) => !n.isRead).length);
+      await loadUnreadCount(items);
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const markRead = async (id: string) => {
+    const updated = notifications.map((n) => n.id === id ? { ...n, isRead: true } : n);
+    try {
+      await notificationsApi.markRead(id);
+      setNotifications(updated);
+      setUnreadCount(updated.filter((n) => !n.isRead).length);
+      await loadUnreadCount(updated);
+    } catch (err) {
+      console.error('Failed to mark notification as read:', err);
+      setError(true);
+    }
+  };
+
+  const markAllRead = async () => {
+    const updated = notifications.map((n) => ({ ...n, isRead: true }));
+    try {
+      await notificationsApi.markAllRead();
+      setNotifications(updated);
+      setUnreadCount(0);
+      await loadUnreadCount(updated);
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+      setError(true);
+    }
+  };
+
+  const safeLink = (link?: string) => {
+    if (!link) return null;
+    return /^\//.test(link) || /^https?:\/\//i.test(link) ? link : null;
+  };
 
   const typeIcon = (type: string) => {
     switch (type) {
       case 'success': return <CheckCircle className="w-5 h-5 text-green-500" />;
       case 'warning': return <AlertTriangle className="w-5 h-5 text-yellow-500" />;
-      case 'alert': return <Bell className="w-5 h-5 text-red-500" />;
+      case 'alert': return <XCircle className="w-5 h-5 text-red-500" />;
       default: return <Info className="w-5 h-5 text-blue-500" />;
     }
   };
@@ -45,19 +108,28 @@ export default function NotificationsPage() {
     }
   };
 
-  const markRead = (id: string) => {
-    setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, isRead: true } : n));
-  };
-
-  const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-  };
-
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  if (loading) {
+    return (
+      <DashboardLayout role={role}>
+        <LoadingSkeleton variant="list" rows={5} />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout role={role}>
       <div className="max-w-3xl mx-auto space-y-6">
+        {error && (
+          <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
+            <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+            <div>
+              <div className="font-semibold">{t('errors.sectionTitle')}</div>
+              <p className="mt-1 text-xs">{t('errors.description')}</p>
+              <button onClick={load} className="mt-2 text-xs font-semibold underline">{t('errors.tryAgain')}</button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -74,36 +146,48 @@ export default function NotificationsPage() {
 
         <div className="space-y-2">
           <AnimatePresence>
-            {notifications.map((notif) => (
-              <motion.div
-                key={notif.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className={`card cursor-pointer transition-all ${!notif.isRead ? 'ring-1 ring-teal-200 bg-teal-50/30' : ''}`}
-                onClick={() => markRead(notif.id)}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${typeBg(notif.type)}`}>
-                    {typeIcon(notif.type)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-gray-900">{t(`coverage.notifications.${Number(notif.id) - 1}.title`)}</h3>
-                      {!notif.isRead && <span className="w-2 h-2 bg-teal-500 rounded-full animate-pulse" />}
+            {notifications.map((notif) => {
+              const link = safeLink(notif.link);
+              return (
+                <motion.div
+                  key={notif.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className={`card cursor-pointer transition-all ${!notif.isRead ? 'ring-1 ring-teal-200 bg-teal-50/30' : ''}`}
+                  onClick={() => { if (!notif.isRead) void markRead(notif.id); }}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${typeBg(notif.type)}`}>
+                      {typeIcon(notif.type)}
                     </div>
-                    <p className="text-sm text-gray-600 mt-0.5">{t(`coverage.notifications.${Number(notif.id) - 1}.body`)}</p>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <Clock className="w-3 h-3 text-gray-400" />
-                      <span className="text-xs text-gray-400">
-                        {new Date(notif.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                        {' '}at{' '}
-                        {new Date(notif.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-semibold text-gray-900">{notif.title}</h3>
+                        {!notif.isRead && <span className="w-2 h-2 bg-teal-500 rounded-full animate-pulse" />}
+                      </div>
+                      <p className="text-sm text-gray-600 mt-0.5">{notif.body}</p>
+                      {link && (
+                        <a
+                          href={link}
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-1 block max-w-full truncate text-xs text-teal-600 hover:underline"
+                        >
+                          {link}
+                        </a>
+                      )}
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <Clock className="w-3 h-3 text-gray-400" />
+                        <span className="text-xs text-gray-400">
+                          {new Date(notif.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                          {' '}at{' '}
+                          {new Date(notif.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </div>
 

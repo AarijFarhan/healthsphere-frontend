@@ -1,75 +1,109 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
+import { symptomsApi } from '../../api/endpoints';
 import { Stethoscope, Plus, TrendingUp, Brain, Activity, AlertTriangle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useTranslation } from 'react-i18next';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
 
 interface SymptomEntry {
   id: string;
   symptoms: string[];
   severity: number;
-  duration: string;
-  notes: string;
-  aiTriage: string;
-  sampleIndex?: number;
-  aiTriageKey?: string;
-  notesKey?: string;
+  duration?: string;
+  notes?: string;
+  aiTriage?: string;
   loggedAt: string;
 }
 
 export default function SymptomsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const [logs, setLogs] = useState<SymptomEntry[]>([
-    { id: '1', symptoms: ['Headache', 'Dizziness'], severity: 4, duration: '2 hours', notes: '', notesKey: 'coverage.symptomSamples.symptoms.0.notes', aiTriage: '', aiTriageKey: 'coverage.symptomSamples.symptoms.0.triage', sampleIndex: 0, loggedAt: '2024-11-15T08:00:00Z' },
-    { id: '2', symptoms: ['Fatigue', 'Increased thirst'], severity: 3, duration: '3 days', notes: '', notesKey: 'coverage.symptomSamples.symptoms.1.notes', aiTriage: '', aiTriageKey: 'coverage.symptomSamples.symptoms.1.triage', sampleIndex: 1, loggedAt: '2024-10-20T14:00:00Z' },
-  ]);
+  const patientId = user?.patient?.id;
+  const [logs, setLogs] = useState<SymptomEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [analysis, setAnalysis] = useState<any>(null);
   const [form, setForm] = useState({ symptoms: '', severity: 5, duration: '', notes: '' });
 
-  const addEntry = () => {
-    if (!form.symptoms.trim()) return;
-    const entry: SymptomEntry = {
-      id: Date.now().toString(),
-      symptoms: form.symptoms.split(',').map((s) => s.trim()),
-      severity: form.severity,
-      duration: form.duration,
-      notes: form.notes,
-      aiTriage: '',
-      aiTriageKey: 'coverage.symptomSamples.analyzing',
-      loggedAt: new Date().toISOString(),
-    };
-    setLogs([entry, ...logs]);
-    setForm({ symptoms: '', severity: 5, duration: '', notes: '' });
-    setShowAdd(false);
+  const loadAnalysis = async () => {
+    if (!patientId) return;
+    const res = await symptomsApi.analysis(patientId);
+    const data = res.data || {};
+    const top: { name: string; count: number }[] = data.topSymptoms && !Array.isArray(data.topSymptoms)
+      ? Object.entries(data.topSymptoms).map(([name, count]) => ({ name, count: Number(count) }))
+      : Array.isArray(data.topSymptoms) ? data.topSymptoms : [];
+    setAnalysis({ ...data, topSymptoms: top });
+  };
 
-    // Simulate AI triage
-    setTimeout(() => {
-      const triageIndex = Math.floor(Math.random() * 4);
-      setLogs((prev) => prev.map((l, i) => i === 0
-        ? { ...l, aiTriageKey: `coverage.symptomSamples.triageOptions.${triageIndex}` }
-        : l));
-    }, 2000);
+  const load = async () => {
+    if (!patientId) {
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    setLoading(true);
+    setError(false);
+    try {
+      const res = await symptomsApi.list(patientId);
+      setLogs(res.data?.data || res.data?.items || []);
+      try {
+        await loadAnalysis();
+      } catch (err) {
+        console.error('Failed to load symptom analysis:', err);
+      }
+    } catch (err) {
+      console.error('Failed to load symptoms:', err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, [patientId]);
+
+  const addEntry = async () => {
+    const symptoms = form.symptoms.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!symptoms.length || !patientId || saving) return;
+    setSaving(true);
+    try {
+      const res = await symptomsApi.create(patientId, {
+        symptoms,
+        severity: form.severity,
+        duration: form.duration.trim() || undefined,
+        notes: form.notes.trim() || undefined,
+      });
+      setLogs((prev) => [res.data, ...prev]);
+      setForm({ symptoms: '', severity: 5, duration: '', notes: '' });
+      setShowAdd(false);
+      try {
+        await loadAnalysis();
+      } catch (err) {
+        console.error('Failed to refresh symptom analysis:', err);
+      }
+    } catch (err) {
+      console.error('Failed to log symptoms:', err);
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const runAnalysis = async () => {
     setAnalyzing(true);
-    await new Promise((r) => setTimeout(r, 2000));
-    const allSymptoms = logs.flatMap((l) => l.symptoms);
-    const freq: Record<string, number> = {};
-    allSymptoms.forEach((s) => { freq[s] = (freq[s] || 0) + 1; });
-
-    setAnalysis({
-      totalLogs: logs.length,
-      averageSeverity: (logs.reduce((s, l) => s + l.severity, 0) / logs.length).toFixed(1),
-      topSymptoms: Object.entries(freq).sort(([, a], [, b]) => b - a).slice(0, 5).map(([name, count]) => ({ name, count })),
-      aiAnalysisKey: 'coverage.symptomSamples.analysis',
-    });
-    setAnalyzing(false);
+    try {
+      await loadAnalysis();
+    } catch (err) {
+      console.error('Failed to analyze symptoms:', err);
+      setError(true);
+    } finally {
+      setAnalyzing(false);
+    }
   };
 
   const severityColor = (s: number) => {
@@ -78,9 +112,28 @@ export default function SymptomsPage() {
     return 'bg-red-100 text-red-700';
   };
 
+  if (loading) {
+    return (
+      <DashboardLayout role="patient">
+        <LoadingSkeleton variant="list" rows={4} />
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout role="patient">
       <div className="max-w-4xl mx-auto space-y-6">
+        {error && (
+          <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
+            <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+            <div>
+              <div className="font-semibold">{t('errors.sectionTitle')}</div>
+              <p className="mt-1 text-xs">{t('errors.description')}</p>
+              <button onClick={load} className="mt-2 text-xs font-semibold underline">{t('errors.tryAgain')}</button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -89,7 +142,7 @@ export default function SymptomsPage() {
             <p className="text-sm text-gray-500 mt-1">{t('pages.symptoms.description')}</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={runAnalysis} disabled={analyzing || logs.length < 2} className="btn-secondary text-sm flex items-center gap-2">
+            <button onClick={runAnalysis} disabled={analyzing || logs.length === 0} className="btn-secondary text-sm flex items-center gap-2 disabled:opacity-50">
               <Brain className="w-4 h-4" /> {analyzing ? t('pages.insights.analyzing') : t('pages.symptoms.analyze')}
             </button>
             <button onClick={() => setShowAdd(true)} className="btn-primary text-sm flex items-center gap-2">
@@ -98,7 +151,6 @@ export default function SymptomsPage() {
           </div>
         </div>
 
-        {/* Analysis results */}
         <AnimatePresence>
           {analysis && (
             <motion.div
@@ -141,13 +193,12 @@ export default function SymptomsPage() {
               </div>
               <div className="bg-purple-50 rounded-xl p-3">
                 <div className="text-xs text-purple-800 font-medium mb-1">{t('coverage.symptoms.aiSummary')}</div>
-                <p className="text-xs text-purple-700 leading-relaxed">{t(analysis.aiAnalysisKey)}</p>
+                <p className="text-xs text-purple-700 leading-relaxed whitespace-pre-wrap">{analysis.aiAnalysis}</p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Symptom log list */}
         <div className="space-y-3">
           <AnimatePresence>
             {logs.map((log, idx) => (
@@ -176,15 +227,15 @@ export default function SymptomsPage() {
                         {log.duration && <span>• {t('coverage.symptoms.duration', { value: log.duration })}</span>}
                         <span>• {new Date(log.loggedAt).toLocaleDateString()}</span>
                       </div>
-                      {(log.notes || log.notesKey) && (
-                        <p className="text-xs text-gray-400 mt-1 italic">{log.notesKey ? t(log.notesKey) : log.notes}</p>
+                      {log.notes && (
+                        <p className="text-xs text-gray-400 mt-1 italic">{log.notes}</p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {log.aiTriage && (
-                      <span className="px-2 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs">
-                        🤖 {log.aiTriageKey ? t(log.aiTriageKey) : log.aiTriage}
+                      <span className="px-2 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs whitespace-pre-wrap">
+                        🤖 {log.aiTriage}
                       </span>
                     )}
                   </div>
@@ -202,7 +253,6 @@ export default function SymptomsPage() {
           </div>
         )}
 
-        {/* Add modal */}
         <AnimatePresence>
           {showAdd && (
             <motion.div
@@ -232,7 +282,9 @@ export default function SymptomsPage() {
                   <input className="input-field" placeholder={t('coverage.symptoms.durationPlaceholder')} value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
                   <textarea className="input-field resize-none" rows={2} placeholder={t('coverage.symptoms.notesPlaceholder')} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
                 </div>
-                <button onClick={addEntry} className="btn-primary w-full mt-4">{t('coverage.symptoms.logButton')}</button>
+                <button onClick={addEntry} disabled={saving} className="btn-primary w-full mt-4 disabled:opacity-50">
+                  {saving ? t('common.saving') : t('coverage.symptoms.logButton')}
+                </button>
               </motion.div>
             </motion.div>
           )}

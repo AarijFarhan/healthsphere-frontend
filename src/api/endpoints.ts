@@ -9,6 +9,7 @@ export const authApi = {
 };
 
 export const patientsApi = {
+  list: (params?: any) => api.get('/patients', { params }),
   get: (id: string) => api.get(`/patients/${id}`),
   update: (id: string, data: any) => api.patch(`/patients/${id}`, data),
   timeline: (id: string) => api.get(`/patients/${id}/timeline`),
@@ -36,17 +37,71 @@ export const documentsApi = {
   list: (patientId: string) => api.get(`/patients/${patientId}/documents`),
   get: (id: string) => api.get(`/documents/${id}`),
   runOcr: (id: string) => api.post(`/documents/${id}/ocr`),
+  remove: (id: string) => api.delete(`/documents/${id}`),
 };
 
 export const cliniciansApi = {
+  list: () => api.get('/clinicians'),
   getPatients: (id: string, params?: any) =>
     api.get(`/clinicians/${id}/patients`, { params }),
   addNote: (patientId: string, noteText: string) =>
     api.post(`/patients/${patientId}/notes`, { noteText }),
   getNotes: (patientId: string) => api.get(`/patients/${patientId}/notes`),
   analytics: (id: string) => api.get(`/clinicians/${id}/analytics`),
+  analyticsKpis: (id: string) => api.get(`/clinicians/${id}/analytics/kpis`),
+};
+
+export const medicationsApi = {
+  list: (patientId: string) => api.get(`/patients/${patientId}/medications`),
+  reminders: (patientId: string) =>
+    api.get(`/patients/${patientId}/medication-reminders`, { params: { limit: 100 } }),
+  createReminder: (patientId: string, data: any) =>
+    api.post(`/patients/${patientId}/medication-reminders`, data),
+  updateReminder: (id: string, data: any) =>
+    api.patch(`/medication-reminders/${id}`, data),
+  deleteReminder: (id: string) => api.delete(`/medication-reminders/${id}`),
+  checkInteractions: (medications: string[]) =>
+    api.post('/medications/check-interactions', { medications }),
+};
+
+export const symptomsApi = {
+  list: (patientId: string) =>
+    api.get(`/patients/${patientId}/symptoms`, { params: { limit: 100 } }),
+  create: (patientId: string, data: any) =>
+    api.post(`/patients/${patientId}/symptoms`, data),
+  analysis: (patientId: string) =>
+    api.get(`/patients/${patientId}/symptoms/analysis`),
+};
+
+export const reportsApi = {
+  list: (patientId: string) =>
+    api.get(`/patients/${patientId}/reports`, { params: { limit: 100 } }),
+  get: (id: string) => api.get(`/reports/${id}`),
+  create: (patientId: string, type: string) =>
+    api.post(`/patients/${patientId}/reports`, null, { params: { type } }),
+};
+
+export const notificationsApi = {
+  list: () => api.get('/notifications', { params: { limit: 100 } }),
+  unreadCount: () => api.get('/notifications/unread-count'),
+  markRead: (id: string) => api.patch(`/notifications/${id}/read`),
+  markAllRead: () => api.patch('/notifications/read-all'),
+};
+
+export const facilitiesApi = {
+  list: () => api.get('/facilities', { params: { limit: 100 } }),
+};
+
+export const aiApi = {
+  chat: (data: { message: string; sessionId?: string }) =>
+    api.post('/ai/chat', data),
+  sessions: () => api.get('/ai/sessions', { params: { limit: 100 } }),
+  messages: (sessionId: string) =>
+    api.get(`/ai/sessions/${sessionId}/messages`, { params: { limit: 100 } }),
 };
 
 export const adminApi = {
   metrics: () => api.get('/admin/metrics'),
+  resource: (resource: string, params?: any) =>
+    api.get(`/admin/resources/${resource}`, { params }),
 };

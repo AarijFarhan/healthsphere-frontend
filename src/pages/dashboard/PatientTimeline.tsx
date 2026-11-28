@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
-import { Activity, FileText, Stethoscope, Syringe, Pill, Camera, NotebookPen, Building } from 'lucide-react';
+import { Activity, FileText, Stethoscope, Syringe, Pill, Camera, NotebookPen, Building, AlertTriangle } from 'lucide-react';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { useTranslation } from 'react-i18next';
 
@@ -24,32 +24,42 @@ const typeColors: Record<string, string> = {
   vaccination: 'text-green-600 bg-green-50',
 };
 
+function extractItems(value: any): any[] {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.data)) return value.data;
+  if (Array.isArray(value?.items)) return value.items;
+  return [];
+}
+
 export default function PatientTimeline() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const patientId = user?.patient?.id;
   const [timeline, setTimeline] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const load = async () => {
+      if (!patientId) {
+        setError(t('errors.sectionTitle'));
+        setLoading(false);
+        return;
+      }
       setLoading(true);
+      setError('');
       try {
-        if (!user?.patient?.id) {
-          // Fetch patient by userId
-          const meRes = await patientsApi.get(''); // Will fail — need patient ID
-        }
-        // Use a hardcoded demo path since we know the structure
-        const me = await patientsApi.get(user?.patient?.id || '');
-        const tl = await patientsApi.timeline(me.data.id);
-        setTimeline(tl.data);
+        const response = await patientsApi.timeline(patientId);
+        setTimeline(extractItems(response.data));
       } catch (err) {
-        console.error('Failed to load timeline:', err);
+        setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [user]);
+  }, [patientId, reloadKey, t]);
 
   if (loading) {
     return (
@@ -66,6 +76,13 @@ export default function PatientTimeline() {
           <h1 className="text-2xl font-bold text-gray-900">{t('pages.timeline.title')}</h1>
           <p className="text-sm text-gray-500 mt-1">{t('pages.timeline.description')}</p>
         </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</span>
+            <button onClick={() => setReloadKey((key) => key + 1)} className="text-xs underline">{t('common.tryAgain')}</button>
+          </div>
+        )}
 
         <div className="relative">
           {/* Timeline line */}
@@ -115,7 +132,7 @@ export default function PatientTimeline() {
             })}
           </div>
 
-          {timeline.length === 0 && (
+          {timeline.length === 0 && !error && (
             <div className="text-center py-16">
               <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500">{t('coverage.empty.timeline')}</p>

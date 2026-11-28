@@ -1,16 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { appointmentsApi } from '../../api/endpoints';
-import { Calendar, Clock, User, Plus, CheckCircle, XCircle, X } from 'lucide-react';
+import { appointmentsApi, cliniciansApi } from '../../api/endpoints';
+import { Calendar, Clock, User, Plus, CheckCircle, XCircle, X, AlertTriangle } from 'lucide-react';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { useTranslation } from 'react-i18next';
+
+function extractItems(value: any): any[] {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.data)) return value.data;
+  if (Array.isArray(value?.items)) return value.items;
+  return [];
+}
 
 export default function PatientAppointments() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
+  const patientId = user?.patient?.id;
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [clinicians, setClinicians] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [showBook, setShowBook] = useState(false);
   const [bookForm, setBookForm] = useState({
     clinicianId: '',
@@ -21,46 +32,53 @@ export default function PatientAppointments() {
   const [booking, setBooking] = useState(false);
   const [booked, setBooked] = useState(false);
 
-  useEffect(() => {
-    loadAppointments();
-  }, [user]);
-
   const loadAppointments = async () => {
     setLoading(true);
+    setError('');
     try {
-      const res = await appointmentsApi.list();
-      setAppointments(res.data);
+      const [appointmentsRes, cliniciansRes] = await Promise.all([
+        appointmentsApi.list(),
+        cliniciansApi.list(),
+      ]);
+      setAppointments(extractItems(appointmentsRes.data));
+      setClinicians(extractItems(cliniciansRes.data));
     } catch (err) {
-      console.error('Failed to load appointments:', err);
+      setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadAppointments();
+  }, [patientId, reloadKey, t]);
+
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
     setBooking(true);
+    setError('');
     try {
       await appointmentsApi.create(bookForm);
       setBooked(true);
       setShowBook(false);
       setBookForm({ clinicianId: '', scheduledAt: '', reason: '', notes: '' });
-      loadAppointments();
+      await loadAppointments();
     } catch (err) {
-      console.error('Failed to book:', err);
+      setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
     } finally {
       setBooking(false);
     }
   };
 
   const handleCancel = async (id: string) => {
+    setError('');
     try {
       await appointmentsApi.update(id, { status: 'cancelled' });
       setAppointments((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a)),
+        prev.map((apt) => (apt.id === id ? { ...apt, status: 'cancelled' } : apt)),
       );
     } catch (err) {
-      console.error('Failed to cancel:', err);
+      setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
     }
   };
 
@@ -77,6 +95,10 @@ export default function PatientAppointments() {
       </span>
     );
   };
+
+  const visibleAppointments = appointments.filter(
+    (apt) => !apt.patientId || apt.patientId === patientId,
+  );
 
   if (loading) {
     return (
@@ -98,6 +120,13 @@ export default function PatientAppointments() {
             <Plus className="w-4 h-4" /> {t('pages.appointments.book')}
           </button>
         </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</span>
+            <button onClick={() => setReloadKey((key) => key + 1)} className="text-xs underline">{t('common.tryAgain')}</button>
+          </div>
+        )}
 
         {booked && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center justify-between">
@@ -130,8 +159,11 @@ export default function PatientAppointments() {
                     required
                   >
                     <option value="">{t('coverage.appointments.selectClinician')}</option>
-                    <option value="clinician-1">Dr. Sarah Williams — {t('coverage.appointments.cardiology')}</option>
-                    <option value="clinician-2">Dr. James Smith — {t('coverage.appointments.endocrinology')}</option>
+                    {clinicians.map((clinician) => (
+                      <option key={clinician.id} value={clinician.id}>
+                        {clinician.fullName}{clinician.specialty ? ` — ${clinician.specialty}` : ''}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
@@ -174,7 +206,7 @@ export default function PatientAppointments() {
 
         {/* Appointments list */}
         <div className="space-y-3">
-          {appointments.map((apt) => (
+          {visibleAppointments.map((apt) => (
             <div key={apt.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -182,7 +214,7 @@ export default function PatientAppointments() {
                     <Calendar className="w-5 h-5 text-teal-600" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900">{apt.reason || 'Appointment'}</h3>
+                    <h3 className="font-medium text-gray-900">{apt.reason || t('pages.appointments.title')}</h3>
                     <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
@@ -194,8 +226,9 @@ export default function PatientAppointments() {
                       </span>
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
-                        Dr. {apt.clinician?.fullName || 'TBD'}
+                        {apt.clinician?.fullName || t('coverage.appointments.clinician')}
                       </span>
+                      {apt.clinician?.specialty && <span>{apt.clinician.specialty}</span>}
                     </div>
                     {apt.notes && <p className="text-xs text-gray-500 mt-1">{apt.notes}</p>}
                   </div>
@@ -217,7 +250,7 @@ export default function PatientAppointments() {
           ))}
         </div>
 
-        {appointments.length === 0 && (
+        {visibleAppointments.length === 0 && !error && (
           <div className="text-center py-16">
             <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-500 mb-4">{t('coverage.appointments.empty')}</p>

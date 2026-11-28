@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { notificationsApi } from '../api/endpoints';
 import {
   HeartPulse, LayoutDashboard, Activity, Calendar, FileText,
   Brain, Upload, Settings, Bell, LogOut, Menu, X,
   User, MessageCircle, Pill, Stethoscope, FileBarChart,
-  Shield, Users, Server, TrendingUp,
+  Shield, Users, Server, TrendingUp, BarChart3, Building,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -14,12 +15,12 @@ import LanguageSwitcher from './LanguageSwitcher';
 
 const patientNav = [
   { to: '/dashboard/patient', icon: LayoutDashboard, label: 'Overview' },
-  // { to: '/dashboard/patient/timeline', icon: Activity, label: 'Timeline' },
-  // { to: '/dashboard/patient/labs', icon: FileText, label: 'Lab Results' },
-  // { to: '/dashboard/patient/insights', icon: Brain, label: 'AI Insights' },
+  { to: '/dashboard/patient/timeline', icon: Activity, label: 'Timeline' },
+  { to: '/dashboard/patient/labs', icon: FileText, label: 'Lab Results' },
+  { to: '/dashboard/patient/insights', icon: Brain, label: 'AI Insights' },
   { to: '/dashboard/patient/chat', icon: MessageCircle, label: 'AI Health Chat' },
-  // { to: '/dashboard/patient/documents', icon: Upload, label: 'Documents' },
-  // { to: '/dashboard/patient/appointments', icon: Calendar, label: 'Appointments' },
+  { to: '/dashboard/patient/documents', icon: Upload, label: 'Documents' },
+  { to: '/dashboard/patient/appointments', icon: Calendar, label: 'Appointments' },
   { to: '/dashboard/patient/medications', icon: Pill, label: 'Medications' },
   { to: '/dashboard/patient/symptoms', icon: Stethoscope, label: 'Symptoms' },
   { to: '/dashboard/patient/reports', icon: FileBarChart, label: 'Reports' },
@@ -31,15 +32,23 @@ const clinicianNav = [
   { to: '/dashboard/clinician', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/dashboard/clinician/patients', icon: Users, label: 'Patients' },
   { to: '/dashboard/clinician/analytics', icon: TrendingUp, label: 'Analytics' },
-  // { to: '/dashboard/clinician/chat', icon: MessageCircle, label: 'AI Assistant' },
-  // { to: '/dashboard/clinician/notifications', icon: Bell, label: 'Notifications' },
+  { to: '/dashboard/clinician/chat', icon: MessageCircle, label: 'AI Assistant' },
+  { to: '/dashboard/clinician/notifications', icon: Bell, label: 'Notifications' },
   { to: '/dashboard/clinician/settings', icon: Settings, label: 'Settings' },
 ];
 
 const adminNav = [
   { to: '/dashboard/admin', icon: Server, label: 'Dashboard' },
-  // { to: '/dashboard/admin/patients', icon: Users, label: 'Patients' },
-  // { to: '/dashboard/admin/facilities', icon: Shield, label: 'Facilities' },
+  { to: '/dashboard/admin/patients', icon: Users, label: 'Patients' },
+  { to: '/dashboard/admin/users', icon: Shield, label: 'Users' },
+  { to: '/dashboard/admin/clinicians', icon: Stethoscope, label: 'Clinicians' },
+  { to: '/dashboard/admin/facilities', icon: Building, label: 'Facilities' },
+  { to: '/dashboard/admin/medical-records', icon: FileText, label: 'Medical Records' },
+  { to: '/dashboard/admin/lab-results', icon: BarChart3, label: 'Lab Results' },
+  { to: '/dashboard/admin/documents', icon: Upload, label: 'Documents' },
+  { to: '/dashboard/admin/insights', icon: Brain, label: 'AI Insights' },
+  { to: '/dashboard/admin/appointments', icon: Calendar, label: 'Appointments' },
+  { to: '/dashboard/admin/chat-sessions', icon: MessageCircle, label: 'AI Chat Sessions' },
   { to: '/dashboard/admin/notifications', icon: Bell, label: 'Notifications' },
   { to: '/dashboard/admin/settings', icon: Settings, label: 'Settings' },
 ];
@@ -56,6 +65,16 @@ export default function DashboardLayout({ children, role }: { children: React.Re
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    notificationsApi.unreadCount()
+      .then((res) => {
+        const value = typeof res.data === 'number' ? res.data : Number(res.data?.count || 0);
+        setUnreadCount(Number.isFinite(value) ? value : 0);
+      })
+      .catch(() => setUnreadCount(0));
+  }, [location.pathname]);
 
   const navLinks = getNavLinks(role);
   const portalName = t(role === 'patient' ? 'dashboardNav.patientPortal' : role === 'clinician' ? 'dashboardNav.clinicianPortal' : 'dashboardNav.adminPanel');
@@ -65,11 +84,22 @@ export default function DashboardLayout({ children, role }: { children: React.Re
     'AI Health Chat': 'dashboardNav.aiHealthChat',
     Patients: 'dashboardNav.patients',
     Analytics: 'dashboardNav.analytics',
+    Timeline: 'dashboardNav.timeline',
+    'Lab Results': 'dashboardNav.labResults',
+    'AI Insights': 'dashboardNav.aiInsights',
+    'AI Assistant': 'dashboardNav.aiAssistant',
+    Documents: 'dashboardNav.documents',
+    Appointments: 'dashboardNav.appointments',
     Medications: 'dashboardNav.medications',
     Symptoms: 'dashboardNav.symptoms',
     Reports: 'dashboardNav.reports',
     Notifications: 'dashboardNav.notifications',
     Settings: 'dashboardNav.settings',
+    Users: 'dashboardNav.users',
+    Clinicians: 'dashboardNav.clinicians',
+    Facilities: 'dashboardNav.facilities',
+    'Medical Records': 'dashboardNav.medicalRecords',
+    'AI Chat Sessions': 'dashboardNav.aiChatSessions',
   };
 
   // Derive display name
@@ -191,9 +221,11 @@ export default function DashboardLayout({ children, role }: { children: React.Re
               title={t('dashboardNav.notifications')}
             >
               <Bell className="w-5 h-5 text-gray-500" />
-              <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                3
-              </span>
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
             </Link>
             <Link
               to={chatLink}

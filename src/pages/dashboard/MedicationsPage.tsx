@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
-import { Pill, Clock, AlertTriangle, Plus, Trash2, CheckCircle, Bell, X } from 'lucide-react';
+import { medicationsApi } from '../../api/endpoints';
+import { Pill, Clock, AlertTriangle, Plus, Trash2, CheckCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import LoadingSkeleton from '../../components/LoadingSkeleton';
 
 interface Reminder {
   id: string;
@@ -13,61 +15,127 @@ interface Reminder {
   timeOfDay: string[];
   isActive: boolean;
   notes?: string;
-  sampleNoteIndex?: number;
   startDate: string;
 }
 
 export default function MedicationsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const [reminders, setReminders] = useState<Reminder[]>([
-    { id: '1', medication: 'Lisinopril 10mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, sampleNoteIndex: 0, startDate: '2024-01-15' },
-    { id: '2', medication: 'Metformin 500mg', dosage: '1 tablet', frequency: 'twice_daily', timeOfDay: ['08:00', '20:00'], isActive: true, sampleNoteIndex: 1, startDate: '2024-01-15' },
-    { id: '3', medication: 'Amlodipine 5mg', dosage: '1 tablet', frequency: 'daily', timeOfDay: ['08:00'], isActive: true, sampleNoteIndex: 2, startDate: '2024-01-15' },
-  ]);
+  const patientId = user?.patient?.id;
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [listed, setListed] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [interactions, setInteractions] = useState<any>(null);
   const [checking, setChecking] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ medication: '', dosage: '', frequency: 'daily', timeOfDay: '08:00', notes: '' });
+
+  const load = async () => {
+    if (!patientId) {
+      setLoading(false);
+      setError(true);
+      return;
+    }
+    setLoading(true);
+    setError(false);
+    try {
+      const [medsRes, remindersRes] = await Promise.all([
+        medicationsApi.list(patientId),
+        medicationsApi.reminders(patientId),
+      ]);
+      setListed(Array.isArray(medsRes.data?.listed) ? medsRes.data.listed : []);
+      setReminders(remindersRes.data?.data || remindersRes.data?.items || []);
+    } catch (err) {
+      console.error('Failed to load medications:', err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, [patientId]);
 
   const checkInteractions = async () => {
     setChecking(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setInteractions({
-      interactions: [{ drugs: ['Lisinopril', 'Ibuprofen'], severity: 'moderate', description: t('coverage.medicationInteractions.description') }],
-      warnings: [t('coverage.medicationInteractions.warning')],
-    });
-    setChecking(false);
+    setInteractions(null);
+    try {
+      const res = await medicationsApi.checkInteractions(listed);
+      setInteractions(res.data);
+    } catch (err) {
+      console.error('Failed to check interactions:', err);
+      setError(true);
+    } finally {
+      setChecking(false);
+    }
   };
 
-  const addReminder = () => {
-    if (!form.medication.trim()) return;
-    const newRem: Reminder = {
-      id: Date.now().toString(),
-      medication: form.medication,
-      dosage: form.dosage || 'As directed',
-      frequency: form.frequency,
-      timeOfDay: [form.timeOfDay],
-      isActive: true,
-      notes: form.notes,
-      startDate: new Date().toISOString(),
-    };
-    setReminders([newRem, ...reminders]);
-    setForm({ medication: '', dosage: '', frequency: 'daily', timeOfDay: '08:00', notes: '' });
-    setShowAdd(false);
+  const addReminder = async () => {
+    if (!form.medication.trim() || !patientId || saving) return;
+    setSaving(true);
+    try {
+      const res = await medicationsApi.createReminder(patientId, {
+        medication: form.medication.trim(),
+        dosage: form.dosage.trim(),
+        frequency: form.frequency,
+        timeOfDay: [form.timeOfDay],
+        startDate: new Date().toISOString(),
+        notes: form.notes.trim() || undefined,
+      });
+      setReminders((prev) => [res.data, ...prev]);
+      setForm({ medication: '', dosage: '', frequency: 'daily', timeOfDay: '08:00', notes: '' });
+      setShowAdd(false);
+    } catch (err) {
+      console.error('Failed to add reminder:', err);
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const toggleReminder = (id: string) => {
-    setReminders((prev) => prev.map((r) => r.id === id ? { ...r, isActive: !r.isActive } : r));
+  const toggleReminder = async (rem: Reminder) => {
+    try {
+      await medicationsApi.updateReminder(rem.id, { isActive: !rem.isActive });
+      setReminders((prev) => prev.map((r) => r.id === rem.id ? { ...r, isActive: !r.isActive } : r));
+    } catch (err) {
+      console.error('Failed to update reminder:', err);
+      setError(true);
+    }
   };
 
-  const deleteReminder = (id: string) => {
-    setReminders((prev) => prev.filter((r) => r.id !== id));
+  const deleteReminder = async (id: string) => {
+    try {
+      await medicationsApi.deleteReminder(id);
+      setReminders((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      console.error('Failed to delete reminder:', err);
+      setError(true);
+    }
   };
+
+  if (loading) {
+    return (
+      <DashboardLayout role="patient">
+        <LoadingSkeleton variant="list" rows={4} />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout role="patient">
       <div className="max-w-4xl mx-auto space-y-6">
+        {error && (
+          <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
+            <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+            <div>
+              <div className="font-semibold">{t('errors.sectionTitle')}</div>
+              <p className="mt-1 text-xs">{t('errors.description')}</p>
+              <button onClick={load} className="mt-2 text-xs font-semibold underline">{t('errors.tryAgain')}</button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -80,7 +148,6 @@ export default function MedicationsPage() {
           </button>
         </div>
 
-        {/* Interaction Checker */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -95,9 +162,9 @@ export default function MedicationsPage() {
             </button>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
-            {reminders.map((r) => (
-              <span key={r.id} className="px-3 py-1.5 bg-teal-50 text-teal-700 rounded-full text-sm font-medium">
-                {r.medication}
+            {listed.map((med) => (
+              <span key={med} className="px-3 py-1.5 bg-teal-50 text-teal-700 rounded-full text-sm font-medium">
+                {med}
               </span>
             ))}
           </div>
@@ -109,18 +176,18 @@ export default function MedicationsPage() {
                 exit={{ opacity: 0, height: 0 }}
                 className="space-y-2"
               >
-                {interactions.interactions.map((ix: any, i: number) => (
+                {(interactions.interactions || []).map((ix: any, i: number) => (
                   <div key={i} className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5 shrink-0" />
                     <div>
                       <div className="text-sm font-medium text-yellow-800">
-                        {ix.drugs.join(' + ')} — <span>{t('coverage.medications.risk', { severity: t(`coverage.medications.${ix.severity}`) })}</span>
+                        {(Array.isArray(ix.drugs) ? ix.drugs.join(' + ') : ix.drugs)} — <span>{t(`coverage.medications.${ix.severity}`, { defaultValue: ix.severity })}</span>
                       </div>
                       <div className="text-xs text-yellow-700 mt-0.5">{ix.description}</div>
                     </div>
                   </div>
                 ))}
-                {interactions.warnings.map((w: string, i: number) => (
+                {(interactions.warnings || []).map((w: string, i: number) => (
                   <div key={i} className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
                     <div className="text-sm text-green-800">{w}</div>
@@ -131,7 +198,6 @@ export default function MedicationsPage() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Reminders list */}
         <div className="space-y-3">
           <AnimatePresence>
             {reminders.map((rem) => (
@@ -151,23 +217,20 @@ export default function MedicationsPage() {
                     <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-2">
                       <span>{rem.dosage}</span>
                       <span>•</span>
-                      <span>{t(`coverage.medications.frequency.${rem.frequency}`)}</span>
+                      <span>{t(`coverage.medications.frequency.${rem.frequency}`, { defaultValue: rem.frequency })}</span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {rem.timeOfDay.join(', ')}
+                        <Clock className="w-3 h-3" /> {(rem.timeOfDay || []).join(', ')}
                       </span>
                     </div>
-                    {(rem.notes || rem.sampleNoteIndex !== undefined) && (
-                      <div className="text-xs text-gray-400 mt-0.5 italic">
-                        {rem.sampleNoteIndex !== undefined ? t(`coverage.medications.sampleNotes.${rem.sampleNoteIndex}`) : rem.notes}
-                      </div>
+                    {rem.notes && (
+                      <div className="text-xs text-gray-400 mt-0.5 italic">{rem.notes}</div>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {/* Toggle */}
                   <button
-                    onClick={() => toggleReminder(rem.id)}
+                    onClick={() => toggleReminder(rem)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${rem.isActive ? 'bg-teal-600' : 'bg-gray-300'}`}
                   >
                     <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${rem.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
@@ -181,7 +244,6 @@ export default function MedicationsPage() {
           </AnimatePresence>
         </div>
 
-        {/* Add modal */}
         <AnimatePresence>
           {showAdd && (
             <motion.div
@@ -234,7 +296,9 @@ export default function MedicationsPage() {
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   />
                 </div>
-                <button onClick={addReminder} className="btn-primary w-full mt-4">{t('pages.medications.addReminder')}</button>
+                <button onClick={addReminder} disabled={saving} className="btn-primary w-full mt-4 disabled:opacity-50">
+                  {saving ? t('common.saving') : t('pages.medications.addReminder')}
+                </button>
               </motion.div>
             </motion.div>
           )}

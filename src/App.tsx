@@ -34,6 +34,7 @@ import ClinicianAnalytics from './pages/dashboard/ClinicianAnalytics';
 
 // ── Admin pages ──
 import AdminDashboard from './pages/dashboard/AdminDashboard';
+import AdminResourcePage from './pages/dashboard/AdminResourcePage';
 
 // ── Layout wrapper for public pages ──
 function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -88,6 +89,15 @@ export default function App() {
             {/* ─── ADMIN DASHBOARD ─── */}
             <Route path="/dashboard/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
             <Route path="/dashboard/admin/patients" element={<ProtectedRoute roles={['admin']}><ClinicianPatients /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/users" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="users" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/clinicians" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="clinicians" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/facilities" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="facilities" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/medical-records" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="medical-records" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/lab-results" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="lab-results" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/documents" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="documents" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/insights" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="insights" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/appointments" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="appointments" /></ProtectedRoute>} />
+            <Route path="/dashboard/admin/chat-sessions" element={<ProtectedRoute roles={['admin']}><AdminResourcePage resource="chat-sessions" /></ProtectedRoute>} />
             <Route path="/dashboard/admin/notifications" element={<ProtectedRoute roles={['admin']}><NotificationsPage /></ProtectedRoute>} />
             <Route path="/dashboard/admin/settings" element={<ProtectedRoute roles={['admin']}><PatientSettings /></ProtectedRoute>} />
 
