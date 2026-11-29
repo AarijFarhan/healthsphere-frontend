@@ -184,7 +184,7 @@ export default function PatientDocuments() {
             ref={fileInputRef}
             type="file"
             className="hidden"
-            accept=".pdf,.jpg,.jpeg,.png,.tiff,.bmp"
+            accept=".pdf,.jpg,.jpeg,.png"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) handleUpload(file);

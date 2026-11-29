@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import ErrorBoundary, { RouteErrorBoundary } from './components/ErrorBoundary';
@@ -12,6 +13,8 @@ import HowItWorksPage from './pages/public/HowItWorksPage';
 import AboutPage from './pages/public/AboutPage';
 import ContactPage from './pages/public/ContactPage';
 import LoginPage from './pages/public/LoginPage';
+import ForgotPasswordPage from './pages/public/ForgotPasswordPage';
+import ResetPasswordPage from './pages/public/ResetPasswordPage';
 
 // ── Patient pages ──
 import PatientOverview from './pages/dashboard/PatientOverview';
@@ -52,6 +55,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <Toaster position="top-right" />
       <AuthProvider>
         <RouteErrorBoundary>
           <Routes>
@@ -63,6 +67,8 @@ export default function App() {
             <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
             <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             {/* ─── PATIENT DASHBOARD ─── */}
             <Route path="/dashboard/patient" element={<ProtectedRoute roles={['patient']}><PatientOverview /></ProtectedRoute>} />

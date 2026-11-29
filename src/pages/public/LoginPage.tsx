@@ -203,6 +203,14 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {activeTab === 'login' && (
+              <div className="text-right">
+                <Link to="/forgot-password" className="text-sm font-medium text-teal-600 hover:underline">
+                  {t('passwordReset.forgotLink')}
+                </Link>
+              </div>
+            )}
+
             {activeTab === 'register' && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}

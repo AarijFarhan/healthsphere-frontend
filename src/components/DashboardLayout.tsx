@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { notificationsApi } from '../api/endpoints';
+import toast from 'react-hot-toast';
+import { onNotification } from '../lib/socket';
 import {
   HeartPulse, LayoutDashboard, Activity, Calendar, FileText,
   Brain, Upload, Settings, Bell, LogOut, Menu, X,
@@ -75,6 +77,11 @@ export default function DashboardLayout({ children, role }: { children: React.Re
       })
       .catch(() => setUnreadCount(0));
   }, [location.pathname]);
+
+  useEffect(() => onNotification((notification) => {
+    setUnreadCount((count) => count + 1);
+    toast(notification.title, { id: notification.id, icon: '🔔' });
+  }), []);
 
   const navLinks = getNavLinks(role);
   const portalName = t(role === 'patient' ? 'dashboardNav.patientPortal' : role === 'clinician' ? 'dashboardNav.clinicianPortal' : 'dashboardNav.adminPanel');

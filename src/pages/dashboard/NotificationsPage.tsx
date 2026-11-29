@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationsApi } from '../../api/endpoints';
+import { onNotification } from '../../lib/socket';
 import { Bell, CheckCircle, Info, AlertTriangle, XCircle, Clock, Inbox } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -59,11 +60,16 @@ export default function NotificationsPage() {
 
   useEffect(() => { load(); }, []);
 
+  useEffect(() => onNotification((incoming) => {
+    setNotifications((items) => [incoming, ...items.filter((n) => n.id !== incoming.id)]);
+    setUnreadCount((count) => count + 1);
+  }), []);
+
   const markRead = async (id: string) => {
     const updated = notifications.map((n) => n.id === id ? { ...n, isRead: true } : n);
     try {
       await notificationsApi.markRead(id);
-      setNotifications(updated);
+      setNotifications((items) => items.map((n) => n.id === id ? { ...n, isRead: true } : n));
       setUnreadCount(updated.filter((n) => !n.isRead).length);
       await loadUnreadCount(updated);
     } catch (err) {
@@ -76,7 +82,7 @@ export default function NotificationsPage() {
     const updated = notifications.map((n) => ({ ...n, isRead: true }));
     try {
       await notificationsApi.markAllRead();
-      setNotifications(updated);
+      setNotifications((items) => items.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
       await loadUnreadCount(updated);
     } catch (err) {

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import { authApi } from '../api/endpoints';
+import { connectSocket, disconnectSocket } from '../lib/socket';
 
 interface User {
   id: string;
@@ -58,6 +59,7 @@ function clearSession() {
   localStorage.removeItem('hs_token');
   localStorage.removeItem('hs_user');
   localStorage.removeItem('hs_profile');
+  localStorage.removeItem('hs_refresh_token');
 }
 
 function persistSession(u: User, token: string) {
@@ -97,9 +99,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (mountedRef.current) {
           persistSession(verified, localStorage.getItem('hs_token') as string);
           setUser(verified);
+          connectSocket();
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        // Keep the session on rate limits and network errors
+        if (err?.response?.status !== 401) {
+          connectSocket();
+          return;
+        }
+        disconnectSocket();
         clearSession();
         if (mountedRef.current) setUser(null);
       });
@@ -122,6 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const auth = await authApi.login(email, password);
       const token = auth.data.accessToken;
       localStorage.setItem('hs_token', token);
+      if (auth.data.refreshToken) localStorage.setItem('hs_refresh_token', auth.data.refreshToken);
+      else localStorage.removeItem('hs_refresh_token');
 
       let verified: User;
       try {
@@ -130,7 +141,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verified = toUser(auth.data.user);
       }
 
-      setUserAndPersist(verified, token);
+      // Read from storage: the token may have been refreshed while loading the profile
+      setUserAndPersist(verified);
+      // Reconnect so the socket never keeps a previous user's identity
+      disconnectSocket();
+      connectSocket();
       return verified;
     } finally {
       if (mountedRef.current) setLoading(false);
@@ -141,6 +156,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login(email, 'demo123'), [login]);
 
   const logout = useCallback(() => {
+    // Best effort: the local session is cleared even if this request fails
+    const refreshToken = localStorage.getItem('hs_refresh_token');
+    if (refreshToken) authApi.logout(refreshToken).catch(() => {});
+    disconnectSocket();
     clearSession();
     if (mountedRef.current) setUser(null);
   }, []);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../contexts/AuthContext';
 import { appointmentsApi, cliniciansApi } from '../../api/endpoints';
+import { onAppointmentStatus } from '../../lib/socket';
 import { Calendar, Clock, User, Plus, CheckCircle, XCircle, X, AlertTriangle } from 'lucide-react';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +53,13 @@ export default function PatientAppointments() {
   useEffect(() => {
     loadAppointments();
   }, [patientId, reloadKey, t]);
+
+  // Live updates refresh the list without showing the loading skeleton
+  useEffect(() => onAppointmentStatus(() => {
+    appointmentsApi.list()
+      .then((res) => setAppointments(extractItems(res.data)))
+      .catch(() => {});
+  }), []);
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();

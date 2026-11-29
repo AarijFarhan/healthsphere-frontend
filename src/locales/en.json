@@ -631,5 +631,25 @@
       "diagnoses": "Diagnoses",
       "daysToDiagnosis": "Days to Diagnosis"
     }
+  },
+  "passwordReset": {
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Forgot your password?",
+    "forgotDescription": "Enter your email and we will send you a reset link.",
+    "enterEmail": "Please enter your email address.",
+    "sendLink": "Send reset link",
+    "linkSent": "If an account exists for that email, a password reset link has been sent.",
+    "requestFailed": "Could not send the reset link. Please try again.",
+    "backToSignIn": "Back to sign in",
+    "resetTitle": "Reset your password",
+    "resetDescription": "Choose a new password with at least 8 characters.",
+    "newPassword": "New password",
+    "resetButton": "Reset password",
+    "tooShort": "The password must be at least 8 characters.",
+    "mismatch": "The passwords do not match.",
+    "missingToken": "This reset link is incomplete. Please request a new one.",
+    "resetDone": "Your password has been reset. You can now sign in.",
+    "resetFailed": "Could not reset the password. Please try again.",
+    "requestNew": "Request a new link"
   }
 }

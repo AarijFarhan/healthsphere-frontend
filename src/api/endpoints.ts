@@ -6,6 +6,11 @@ export const authApi = {
   register: (email: string, password: string, role: string) =>
     api.post('/auth/register', { email, password, role }),
   me: () => api.get('/auth/me'),
+  refresh: (refreshToken: string) => api.post('/auth/refresh', { refreshToken }),
+  logout: (refreshToken: string) => api.post('/auth/logout', { refreshToken }),
+  forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
+  resetPassword: (token: string, newPassword: string) =>
+    api.post('/auth/reset-password', { token, newPassword }),
 };
 
 export const patientsApi = {
