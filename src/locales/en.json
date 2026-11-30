@@ -260,6 +260,7 @@
       "fullName": "Full name",
       "role": "Account type",
       "dob": "Date of birth",
+      "clearDate": "Clear",
       "gender": "Gender",
       "specialty": "Specialty",
       "facilityName": "Facility name",
