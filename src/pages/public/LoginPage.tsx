@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { authApi } from '../../api/endpoints';
+import { authErrorMessage } from './authError';
 import {
   HeartPulse, Eye, EyeOff, LogIn, User, Stethoscope, Shield,
   Mail, Lock, ArrowRight, CheckCircle, Sparkles
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../../components/LanguageSwitcher';
 
@@ -19,12 +20,19 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState<'patient' | 'clinician'>('patient');
+  const [dob, setDob] = useState('');
+  const [gender, setGender] = useState('');
+  const [specialty, setSpecialty] = useState('');
+  const [facilityName, setFacilityName] = useState('');
 
-  // Redirect if already authenticated
-  if (isAuthenticated && user) {
-    navigate(`/dashboard/${user.role}`, { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated && user) navigate(`/dashboard/${user.role}`, { replace: true });
+  }, [isAuthenticated, user, navigate]);
+
+  if (isAuthenticated && user) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +47,44 @@ export default function LoginPage() {
       navigate(`/dashboard/${u.role}`, { replace: true });
     } catch (err: any) {
       setError(err?.message || t('publicPages.login.failed'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const missingProfileFields = role === 'patient'
+      ? !dob || !gender.trim()
+      : !specialty.trim() || !facilityName.trim();
+    if (!email.trim() || !password.trim() || !confirmPassword.trim() || !fullName.trim() || missingProfileFields) {
+      setError(t('publicPages.login.fillFields'));
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError(t('publicPages.login.passwordMismatch'));
+      return;
+    }
+    if (password.length < 6) {
+      setError(t('publicPages.login.passwordTooShort'));
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await authApi.register({
+        email: email.trim(),
+        password,
+        role,
+        fullName: fullName.trim(),
+        ...(role === 'patient'
+          ? { dob, gender: gender.trim() }
+          : { specialty: specialty.trim(), facilityName: facilityName.trim() }),
+      });
+      const u = await login(email.trim(), password);
+      navigate(`/dashboard/${u.role}`, { replace: true });
+    } catch (err: any) {
+      setError(authErrorMessage(err, t('publicPages.login.registerFailed')));
     } finally {
       setLoading(false);
     }
@@ -92,18 +138,12 @@ export default function LoginPage() {
               { icon: Sparkles, text: 'AI health insights & trend predictions' },
               { icon: Shield, text: 'HIPAA-compliant, encrypted, patient-controlled' },
             ].map((item, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + i * 0.15 }}
-                className="flex items-center gap-3"
-              >
+              <div key={i} className="flex items-center gap-3">
                 <div className="w-8 h-8 bg-white/15 rounded-lg flex items-center justify-center shrink-0">
                   <item.icon className="w-4 h-4 text-teal-200" />
                 </div>
                 <span className="text-sm text-teal-100">{item.text}</span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -111,12 +151,7 @@ export default function LoginPage() {
 
       {/* ── Right panel — form ── */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-4 sm:px-8 py-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="w-full max-w-md"
-        >
+        <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2">
@@ -156,17 +191,13 @@ export default function LoginPage() {
 
           {/* Error */}
           {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl mb-4"
-            >
+            <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl mb-4">
               {error}
-            </motion.div>
+            </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={activeTab === 'login' ? handleLogin : handleRegister} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.email')}</label>
               <div className="relative">
@@ -212,20 +243,89 @@ export default function LoginPage() {
             )}
 
             {activeTab === 'register' && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-              >
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.confirmPassword')}</label>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.fullName')}</label>
                   <input
-                    type="password"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
-                    placeholder="••••••••"
+                    type="text"
+                    autoComplete="name"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                   />
                 </div>
-              </motion.div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.role')}</label>
+                  <select
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as 'patient' | 'clinician')}
+                  >
+                    <option value="patient">{t('roles.patient')}</option>
+                    <option value="clinician">{t('roles.clinician')}</option>
+                  </select>
+                </div>
+
+                {role === 'patient' ? (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.dob')}</label>
+                      <input
+                        type="date"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                        value={dob}
+                        onChange={(e) => setDob(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.gender')}</label>
+                      <input
+                        type="text"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                        value={gender}
+                        onChange={(e) => setGender(e.target.value)}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.specialty')}</label>
+                      <input
+                        type="text"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                        value={specialty}
+                        onChange={(e) => setSpecialty(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.facilityName')}</label>
+                      <input
+                        type="text"
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                        value={facilityName}
+                        onChange={(e) => setFacilityName(e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('publicPages.login.confirmPassword')}</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition-all bg-white text-sm"
+                      placeholder="••••••••"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
             )}
 
             <button
@@ -259,9 +359,7 @@ export default function LoginPage() {
 
           {/* Demo buttons — 3 columns on mobile, row on desktop */}
           <div className="grid grid-cols-3 gap-2 mb-6">
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               onClick={() => handleDemoLogin('patient@demo.com')}
               disabled={loading}
               className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition-all disabled:opacity-50"
@@ -270,11 +368,9 @@ export default function LoginPage() {
                 <User className="w-4 h-4 text-blue-600" />
               </div>
               <span className="text-xs font-medium text-gray-700">{t('roles.patient')}</span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               onClick={() => handleDemoLogin('clinician@demo.com')}
               disabled={loading}
               className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition-all disabled:opacity-50"
@@ -283,11 +379,9 @@ export default function LoginPage() {
                 <Stethoscope className="w-4 h-4 text-purple-600" />
               </div>
               <span className="text-xs font-medium text-gray-700">{t('roles.clinician')}</span>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               onClick={() => handleDemoLogin('admin@demo.com')}
               disabled={loading}
               className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-gray-200 hover:border-teal-300 hover:bg-teal-50 transition-all disabled:opacity-50"
@@ -296,13 +390,13 @@ export default function LoginPage() {
                 <Shield className="w-4 h-4 text-amber-600" />
               </div>
               <span className="text-xs font-medium text-gray-700">{t('roles.admin')}</span>
-            </motion.button>
+            </button>
           </div>
 
           <p className="text-xs text-gray-400 text-center">
             {t('publicPages.login.demoPasswordLabel')} <code className="bg-gray-100 px-1.5 py-0.5 rounded text-teal-600 font-medium">demo123</code>
           </p>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

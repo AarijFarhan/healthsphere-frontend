@@ -3,8 +3,16 @@ import api from './client';
 export const authApi = {
   login: (email: string, password: string) =>
     api.post('/auth/login', { email, password }),
-  register: (email: string, password: string, role: string) =>
-    api.post('/auth/register', { email, password, role }),
+  register: (data: {
+    email: string;
+    password: string;
+    role: string;
+    fullName?: string;
+    dob?: string;
+    gender?: string;
+    specialty?: string;
+    facilityName?: string;
+  }) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   refresh: (refreshToken: string) => api.post('/auth/refresh', { refreshToken }),
   logout: (refreshToken: string) => api.post('/auth/logout', { refreshToken }),
