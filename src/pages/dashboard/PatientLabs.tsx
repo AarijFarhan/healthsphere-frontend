@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Activity, Filter, TrendingDown, TrendingUp, Minus } from 'lucide-react';
@@ -95,27 +96,31 @@ export default function PatientLabs() {
         <DashboardPageHero
           title={t('pages.labs.title')}
           subtitle={t('pages.labs.description')}
-          actions={<div className="flex flex-wrap gap-2">
-            <select
+          actions={<div className="flex w-full flex-wrap gap-2">
+            <SelectField
+              ariaLabel={t('pages.labs.metricFilter')}
               value={selectedMetric}
-              onChange={(e) => setSelectedMetric(e.target.value)}
-              className="input-field text-sm !py-2 !w-auto"
-            >
-              <option value="all">{t('pages.labs.allMetrics')}</option>
-              {metrics.map((m) => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-            <select
+              onChange={setSelectedMetric}
+              containerClassName="w-full sm:w-[240px]"
+              className="!py-2 !pl-3 !pr-3 text-sm"
+              options={[
+                { value: 'all', label: t('pages.labs.allMetrics') },
+                ...metrics.map((metric) => ({ value: metric, label: metric })),
+              ]}
+            />
+            <SelectField
+              ariaLabel={t('pages.labs.dateFilter')}
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="input-field text-sm !py-2 !w-auto"
-            >
-              <option value="all">All time</option>
-              <option value="3m">{t('pages.labs.last3Months')}</option>
-              <option value="6m">{t('pages.labs.last6Months')}</option>
-              <option value="1y">{t('pages.labs.lastYear')}</option>
-            </select>
+              onChange={setDateRange}
+              containerClassName="w-full sm:w-[220px]"
+              className="!py-2 !pl-3 !pr-3 text-sm"
+              options={[
+                { value: 'all', label: t('pages.labs.allTime') },
+                { value: '3m', label: t('pages.labs.last3Months') },
+                { value: '6m', label: t('pages.labs.last6Months') },
+                { value: '1y', label: t('pages.labs.lastYear') },
+              ]}
+            />
           </div>}
         />
 

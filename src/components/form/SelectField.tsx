@@ -4,13 +4,28 @@ import { popupClass, triggerClass } from './fieldStyles';
 import { useCloseOnOutsidePress } from './useCloseOnOutsidePress';
 
 interface Props {
-  labelId: string;
+  labelId?: string;
+  ariaLabel?: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  className?: string;
+  containerClassName?: string;
+  disabled?: boolean;
+  required?: boolean;
 }
 
-export default function SelectField({ labelId, value, options, onChange }: Props) {
+export default function SelectField({
+  labelId,
+  ariaLabel,
+  value,
+  options,
+  onChange,
+  className = '',
+  containerClassName = '',
+  disabled = false,
+  required = false,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -66,7 +81,7 @@ export default function SelectField({ labelId, value, options, onChange }: Props
   };
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`relative ${containerClassName}`}>
       <button
         type="button"
         id={`${id}-trigger`}
@@ -75,8 +90,11 @@ export default function SelectField({ labelId, value, options, onChange }: Props
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-activedescendant={open ? `${id}-${activeIndex}` : undefined}
-        aria-labelledby={labelId}
-        className={triggerClass(open)}
+        aria-labelledby={labelId || undefined}
+        aria-label={ariaLabel}
+        aria-required={required || undefined}
+        disabled={disabled}
+        className={`${triggerClass(open)} ${className} disabled:cursor-not-allowed disabled:opacity-50`}
         onClick={(e) => {
           e.currentTarget.focus(); // Safari does not focus buttons on click
           if (open) setOpen(false);
@@ -87,7 +105,7 @@ export default function SelectField({ labelId, value, options, onChange }: Props
         onKeyUp={(e) => e.key === ' ' && e.preventDefault()}
         onBlur={close}
       >
-        <span className="truncate">{selected?.label ?? ' '}</span>
+        <span className="min-w-0 break-words whitespace-normal text-start">{selected?.label ?? ' '}</span>
         <ChevronDown className={`w-4 h-4 shrink-0 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -108,7 +126,7 @@ export default function SelectField({ labelId, value, options, onChange }: Props
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(index)}
               >
-                <span className="truncate">{option.label}</span>
+                <span className="min-w-0 break-words whitespace-normal">{option.label}</span>
                 {isSelected && <Check className="w-4 h-4 shrink-0 text-teal-600" />}
               </li>
             );

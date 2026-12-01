@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { appointmentsApi } from '../../api/endpoints';
 import { onAppointmentStatus } from '../../lib/socket';
 import { Calendar, Clock, User, CheckCircle, XCircle, AlertTriangle, Filter } from 'lucide-react';
@@ -75,19 +76,26 @@ export default function ClinicianAppointments() {
         <DashboardPageHero
           title="Appointments"
           subtitle="Review and manage patient appointment requests."
-          actions={<div className="flex flex-wrap items-center gap-3">
+          actions={<div className="flex w-full flex-wrap items-center gap-3">
             <div className="px-3 py-2 rounded-xl bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm font-medium">
               Pending: {pendingCount}
             </div>
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-gray-400" />
-              <select value={filter} onChange={(e) => setFilter(e.target.value)} className="input-field text-sm !py-2 !w-auto">
-                <option value="all">All</option>
-                <option value="requested">Requested</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
+              <SelectField
+                ariaLabel="Filter appointments"
+                value={filter}
+                onChange={setFilter}
+                containerClassName="w-full sm:w-[240px]"
+                className="!py-2 !pl-3 !pr-3 text-sm"
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'requested', label: 'Requested' },
+                  { value: 'confirmed', label: 'Confirmed' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'cancelled', label: 'Cancelled' },
+                ]}
+              />
             </div>
           </div>}
         />

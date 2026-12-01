@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -176,17 +177,18 @@ export default function AIChatPage() {
             title={t('pages.chat.title')}
             subtitle={t('pages.chat.description')}
             actions={<>
-            <select
+            <SelectField
+              ariaLabel={t('pages.chat.selectSession')}
               value={sessionId || ''}
-              onChange={(e) => selectSession(e.target.value)}
+              onChange={(id) => void selectSession(id)}
               disabled={loadingSessions || loading}
-              className="input-field text-sm !py-2 !w-auto max-w-[200px]"
-            >
-              <option value="">{t('pages.chat.clear')}</option>
-              {sessions.map((s) => (
-                <option key={s.id} value={s.id}>{s.title}</option>
-              ))}
-            </select>
+              containerClassName="w-full sm:w-[280px]"
+              className="!py-2 !pl-3 !pr-3 text-sm"
+              options={[
+                { value: '', label: t('pages.chat.clear') },
+                ...sessions.map((session) => ({ value: session.id, label: session.title })),
+              ]}
+            />
             <button onClick={clearChat} className="btn-ghost text-sm flex items-center gap-1">
               <RefreshCw className="w-4 h-4" /> {t('pages.chat.clear')}
             </button>

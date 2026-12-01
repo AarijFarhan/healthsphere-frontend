@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { appointmentsApi, cliniciansApi } from '../../api/endpoints';
 import { onAppointmentStatus } from '../../lib/socket';
@@ -64,6 +65,10 @@ export default function PatientAppointments() {
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!bookForm.clinicianId) {
+      setError(t('coverage.appointments.selectClinician'));
+      return;
+    }
     setBooking(true);
     setError('');
     try {
@@ -158,20 +163,20 @@ export default function PatientAppointments() {
               </div>
               <form onSubmit={handleBook} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.clinician')}</label>
-                  <select
-                    className="input-field"
+                  <label id="book-clinician-label" className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.clinician')}</label>
+                  <SelectField
+                    labelId="book-clinician-label"
                     value={bookForm.clinicianId}
-                    onChange={(e) => setBookForm({ ...bookForm, clinicianId: e.target.value })}
+                    onChange={(clinicianId) => setBookForm({ ...bookForm, clinicianId })}
                     required
-                  >
-                    <option value="">{t('coverage.appointments.selectClinician')}</option>
-                    {clinicians.map((clinician) => (
-                      <option key={clinician.id} value={clinician.id}>
-                        {clinician.fullName}{clinician.specialty ? ` — ${clinician.specialty}` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: '', label: t('coverage.appointments.selectClinician') },
+                      ...clinicians.map((clinician) => ({
+                        value: clinician.id,
+                        label: `${clinician.fullName}${clinician.specialty ? ` — ${clinician.specialty}` : ''}`,
+                      })),
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{t('coverage.appointments.dateTime')}</label>

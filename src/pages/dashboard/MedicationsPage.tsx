@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { medicationsApi } from '../../api/endpoints';
 import { Pill, Clock, AlertTriangle, Plus, Trash2, CheckCircle, X } from 'lucide-react';
@@ -274,12 +275,17 @@ export default function MedicationsPage() {
                     value={form.dosage}
                     onChange={(e) => setForm({ ...form, dosage: e.target.value })}
                   />
-                  <select className="input-field" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })}>
-                    <option value="daily">{t('coverage.medications.daily')}</option>
-                    <option value="twice_daily">{t('coverage.medications.twiceDaily')}</option>
-                    <option value="weekly">{t('coverage.medications.weekly')}</option>
-                    <option value="as_needed">{t('coverage.medications.asNeeded')}</option>
-                  </select>
+                  <SelectField
+                    ariaLabel={t('pages.medications.frequency')}
+                    value={form.frequency}
+                    onChange={(frequency) => setForm({ ...form, frequency })}
+                    options={[
+                      { value: 'daily', label: t('coverage.medications.daily') },
+                      { value: 'twice_daily', label: t('coverage.medications.twiceDaily') },
+                      { value: 'weekly', label: t('coverage.medications.weekly') },
+                      { value: 'as_needed', label: t('coverage.medications.asNeeded') },
+                    ]}
+                  />
                   <input
                     type="time"
                     className="input-field"

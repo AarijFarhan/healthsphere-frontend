@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
+import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi, patientsApi } from '../../api/endpoints';
 import { Search, ChevronRight, User, FileText, Activity } from 'lucide-react';
@@ -220,43 +221,74 @@ export default function ClinicianPatients() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="input-field !w-auto text-sm !py-2">
-            <option value="recent">{t('pages.clinicianPatients.mostRecent')}</option>
-            <option value="name">{t('pages.clinicianPatients.nameAZ')}</option>
-          </select>
-          <select value={filter} onChange={(e) => setFilter(e.target.value)} className="input-field !w-auto text-sm !py-2">
-            <option value="">{t('pages.patientOverview.conditions')}</option>
-            {conditionOptions.map((condition) => (
-              <option key={condition} value={condition}>{condition}</option>
-            ))}
-          </select>
+          <SelectField
+            ariaLabel={t('pages.clinicianPatients.sortBy')}
+            value={sort}
+            onChange={setSort}
+            containerClassName="w-full sm:w-[180px]"
+            className="!py-2 !pl-3 !pr-3 text-sm"
+            options={[
+              { value: 'recent', label: t('pages.clinicianPatients.mostRecent') },
+              { value: 'name', label: t('pages.clinicianPatients.nameAZ') },
+            ]}
+          />
+          <SelectField
+            ariaLabel={t('pages.clinicianPatients.filterByCondition')}
+            value={filter}
+            onChange={setFilter}
+            containerClassName="w-full sm:w-[280px]"
+            className="!py-2 !pl-3 !pr-3 text-sm"
+            options={[
+              { value: '', label: t('pages.patientOverview.conditions') },
+              ...conditionOptions.map((condition) => ({ value: condition, label: condition })),
+            ]}
+          />
         </div>
 
         {/* Patient list */}
-        <div className="space-y-2">
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {patients.map((p) => (
             <button
               key={p.id}
               onClick={() => viewPatient(p)}
-              className="w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-all text-left flex items-center justify-between group"
+              className="group relative w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-teal-500"
             >
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center text-teal-700 font-bold">
-                  {p.fullName[0]}
+              <div className="flex items-start gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 text-lg font-bold text-white shadow-sm shadow-teal-900/20">
+                  {p.fullName?.[0]?.toUpperCase() || 'P'}
                 </div>
-                <div>
-                  <div className="font-medium text-gray-900">{p.fullName}</div>
-                  <div className="flex gap-1.5 mt-1">
-                    {p.chronicConditions?.map((c: string) => (
-                      <span key={c} className="px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">{c}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-slate-900 group-hover:text-teal-800">{p.fullName}</div>
+                      <div className="mt-1 truncate text-xs text-slate-500">{p.email || p.user?.email || t('pages.clinicianPatients.patientRecord')}</div>
+                    </div>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition-colors group-hover:bg-teal-50 group-hover:text-teal-700">
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <div className="mt-3 flex min-h-6 flex-wrap gap-1.5">
+                    {p.chronicConditions?.slice(0, 2).map((condition: string) => (
+                      <span key={condition} className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-medium text-orange-700 ring-1 ring-orange-100">{condition}</span>
                     ))}
+                    {(p.chronicConditions?.length || 0) > 2 && (
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">+{p.chronicConditions.length - 2}</span>
+                    )}
+                    {!p.chronicConditions?.length && (
+                      <span className="text-xs text-slate-400">{t('pages.clinicianPatients.noConditions')}</span>
+                    )}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-4 text-xs text-gray-500">
-                <span>{p._count?.medicalRecords ?? '—'} records</span>
-                <span>{p._count?.appointments ?? '—'} appts</span>
-                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-teal-600 transition-colors" />
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                <span className="flex items-center gap-2 text-xs text-slate-500">
+                  <FileText className="h-4 w-4 text-teal-600" />
+                  <span><strong className="font-semibold text-slate-800">{p._count?.medicalRecords ?? '—'}</strong> records</span>
+                </span>
+                <span className="flex items-center gap-2 text-xs text-slate-500">
+                  <Activity className="h-4 w-4 text-cyan-700" />
+                  <span><strong className="font-semibold text-slate-800">{p._count?.appointments ?? '—'}</strong> appointments</span>
+                </span>
               </div>
             </button>
           ))}

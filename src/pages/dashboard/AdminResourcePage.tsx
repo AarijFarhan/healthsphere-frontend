@@ -29,6 +29,23 @@ const fmt = (value: any) =>
 const fmtDate = (value: any) =>
   value ? new Date(value).toLocaleString() : '—';
 
+const userDisplayName = (row: any) => {
+  const name =
+    row.fullName ||
+    row.name ||
+    row.patient?.fullName ||
+    row.clinician?.fullName ||
+    row.patientProfile?.fullName ||
+    row.clinicianProfile?.fullName ||
+    row.profile?.fullName;
+  if (typeof name === 'string' && name.trim()) return name.trim();
+
+  const emailName = typeof row.email === 'string' ? row.email.split('@')[0] : '';
+  return emailName
+    ? emailName.replace(/[._-]+/g, ' ').replace(/\b\w/g, (letter: string) => letter.toUpperCase())
+    : '—';
+};
+
 const boolBadge = (value: any) => (
   <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${value ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
     {value ? 'Yes' : 'No'}
@@ -58,6 +75,7 @@ const configs: Record<AdminResourceKey, ResourceConfig> = {
     titleKey: 'dashboardNav.users',
     icon: Shield,
     columns: [
+      { key: 'name', label: 'Name', render: (r) => userDisplayName(r) },
       { key: 'email', label: 'Email', render: (r) => fmt(r.email) },
       { key: 'role', label: 'Role', render: (r) => statusBadge(r.role) },
       { key: 'isActive', label: 'Active', render: (r) => boolBadge(r.isActive) },

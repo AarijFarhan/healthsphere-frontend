@@ -124,6 +124,9 @@
       "title": "Lab Results",
       "description": "Track your health metrics over time.",
       "allMetrics": "All Metrics",
+      "metricFilter": "Filter by metric",
+      "dateFilter": "Filter by date range",
+      "allTime": "All time",
       "last3Months": "Last 3 months",
       "last6Months": "Last 6 months",
       "lastYear": "Last year"
@@ -151,6 +154,10 @@
       "back": "Back to patient list",
       "description": "Search, sort, and manage your patient roster.",
       "patientSummary": "Patient profile and recent medical history.",
+      "patientRecord": "Patient record",
+      "noConditions": "No conditions on file",
+      "sortBy": "Sort patients",
+      "filterByCondition": "Filter by condition",
       "search": "Search by patient name...",
       "mostRecent": "Most Recent",
       "nameAZ": "Name A–Z",
@@ -190,6 +197,7 @@
     "chat": {
       "title": "AI Health Assistant",
       "description": "Powered by advanced medical AI — ask anything about your health",
+      "selectSession": "Select chat session",
       "clear": "Clear Chat",
       "thinking": "Thinking...",
       "suggested": "Suggested questions:",
@@ -199,6 +207,7 @@
     "medications": {
       "title": "Medications",
       "description": "Manage your medication reminders and check for interactions.",
+      "frequency": "Medication frequency",
       "addReminder": "Add Reminder",
       "interactionChecker": "Drug Interaction Checker",
       "checkInteractions": "Check Interactions",
