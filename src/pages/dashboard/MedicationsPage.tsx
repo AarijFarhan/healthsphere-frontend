@@ -4,10 +4,16 @@ import DashboardPageHero from '../../components/DashboardPageHero';
 import SelectField from '../../components/form/SelectField';
 import { useAuth } from '../../contexts/AuthContext';
 import { medicationsApi } from '../../api/endpoints';
-import { Pill, Clock, AlertTriangle, Plus, Trash2, CheckCircle, X } from 'lucide-react';
+import { Pill, Clock, AlertTriangle, Plus, Trash2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
+
+const severityBadge: Record<string, string> = {
+  high: 'bg-red-100 text-red-700',
+  moderate: 'bg-amber-100 text-amber-800',
+  low: 'bg-gray-100 text-gray-700',
+};
 
 interface Reminder {
   id: string;
@@ -155,7 +161,7 @@ export default function MedicationsPage() {
             <h2 className="font-semibold text-gray-900 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-yellow-600" /> {t('pages.medications.interactionChecker')}
             </h2>
-            <button onClick={checkInteractions} disabled={checking} className="btn-primary text-sm !py-2">
+            <button onClick={checkInteractions} disabled={checking || listed.length === 0} className="btn-primary text-sm !py-2">
               {checking ? t('pages.medications.checking') : t('pages.medications.checkInteractions')}
             </button>
           </div>
@@ -178,19 +184,25 @@ export default function MedicationsPage() {
                   <div key={i} className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-yellow-600 mt-0.5 shrink-0" />
                     <div>
-                      <div className="text-sm font-medium text-yellow-800">
-                        {(Array.isArray(ix.drugs) ? ix.drugs.join(' + ') : ix.drugs)} — <span>{t(`coverage.medications.${ix.severity}`, { defaultValue: ix.severity })}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-yellow-800">
+                        <span>{(Array.isArray(ix.drugs) ? ix.drugs.join(' + ') : ix.drugs)}</span>
+                        <span className={`badge ${severityBadge[ix.severity] || severityBadge.low}`}>
+                          {t(`mlSafety.severity.${ix.severity}`, { defaultValue: ix.severity })}
+                        </span>
                       </div>
                       <div className="text-xs text-yellow-700 mt-0.5">{ix.description}</div>
                     </div>
                   </div>
                 ))}
                 {(interactions.warnings || []).map((w: string, i: number) => (
-                  <div key={i} className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
-                    <div className="text-sm text-green-800">{w}</div>
+                  // Amber, not green: finding nothing does not mean "safe"
+                  <div key={i} className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                    <div dir="auto" className="text-sm text-amber-900">{w}</div>
                   </div>
                 ))}
+                <p className="text-xs text-gray-700">{t('mlSafety.limitedNotice')}</p>
+                <p className="text-xs text-gray-600">{t('aiOutput.disclaimer')}</p>
               </motion.div>
             )}
           </AnimatePresence>

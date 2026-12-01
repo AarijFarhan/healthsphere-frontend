@@ -193,6 +193,7 @@ export default function ReportsPage() {
                         </p>
                       )}
                       <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{selectedReport.summary}</p>
+                      <p className="mt-2 text-xs text-gray-600">{t('aiOutput.disclaimer')}</p>
                       {selectedReport.detailedContent && (
                         <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
                           {selectedReport.detailedContent}

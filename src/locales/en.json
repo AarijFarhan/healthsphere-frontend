@@ -676,5 +676,19 @@
     "resetDone": "Your password has been reset. You can now sign in.",
     "resetFailed": "Could not reset the password. Please try again.",
     "requestNew": "Request a new link"
+  },
+  "aiOutput": {
+    "disclaimer": "AI-generated and automated content is for information only. It is not a medical diagnosis or advice. Please consult a doctor."
+  },
+  "mlSafety": {
+    "limitedNotice": "This check uses a small, limited list of interactions. It can miss dangerous combinations and does not replace a pharmacist or doctor.",
+    "ruleBasedCheck": "Rule-based check",
+    "triageUrgent": "seek urgent care",
+    "triageRoutine": "no red-flag keywords found. This is not a diagnosis.",
+    "severity": {
+      "high": "High",
+      "moderate": "Moderate",
+      "low": "Low"
+    }
   }
 }
