@@ -227,6 +227,13 @@ export default function PatientDocuments() {
                     <span>{formatFileSize(doc.fileSize)}</span>
                     <span>{t('coverage.documents.uploaded', { date: new Date(doc.uploadDate).toLocaleDateString() })}</span>
                   </div>
+                  {doc.tags?.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {doc.tags.map((tag: string) => (
+                        <span key={tag} dir="auto" className="badge-teal max-w-full truncate">{tag}</span>
+                      ))}
+                    </div>
+                  )}
                   {doc.extractedText && (
                     <div className="mt-3 p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-1 text-xs text-teal-600 font-medium mb-1">

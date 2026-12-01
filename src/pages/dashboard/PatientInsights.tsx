@@ -25,9 +25,11 @@ export default function PatientInsights() {
   const [insights, setInsights] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const loadInsights = async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const patientId = user?.patient?.id;
       if (!patientId) {
@@ -40,6 +42,7 @@ export default function PatientInsights() {
     } catch (err) {
       console.error('Failed to load insights:', err);
       setInsights([]);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -89,6 +92,17 @@ export default function PatientInsights() {
           </button>}
         />
 
+        {loadError && (
+          <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
+            <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+            <div>
+              <div className="font-semibold">{t('errors.sectionTitle')}</div>
+              <p className="mt-1 text-xs">{t('errors.description')}</p>
+              <button onClick={loadInsights} className="mt-2 text-xs font-semibold underline">{t('errors.tryAgain')}</button>
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-4">
           {insights.map((ins: any, i: number) => {
             const Icon = severityIcons[ins.severity] || Minus;
@@ -134,7 +148,9 @@ export default function PatientInsights() {
           })}
         </div>
 
-        {insights.length === 0 && (
+        {insights.length > 0 && <p className="text-xs text-gray-600">{t('aiOutput.disclaimer')}</p>}
+
+        {!loadError && insights.length === 0 && (
           <div className="text-center py-16">
             <Brain className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-500 mb-4">{t('coverage.empty.insights')}</p>

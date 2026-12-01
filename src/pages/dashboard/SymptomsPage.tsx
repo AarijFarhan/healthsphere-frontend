@@ -19,6 +19,10 @@ interface SymptomEntry {
   loggedAt: string;
 }
 
+// Older saved entries hold made-up percentages, so only rule-based results are shown
+const isRuleBased = (triage?: string) => !!triage?.startsWith('Rule-based check');
+const isUrgent = (triage?: string) => !!triage?.includes('seek urgent care');
+
 export default function SymptomsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
@@ -188,10 +192,13 @@ export default function SymptomsPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <div className="bg-purple-50 rounded-xl p-3">
-                <div className="text-xs text-purple-800 font-medium mb-1">{t('coverage.symptoms.aiSummary')}</div>
-                <p className="text-xs text-purple-700 leading-relaxed whitespace-pre-wrap">{analysis.aiAnalysis}</p>
-              </div>
+              {analysis.aiAnalysis && (
+                <div className="bg-purple-50 rounded-xl p-3">
+                  <div className="text-xs text-purple-800 font-medium mb-1">{t('coverage.symptoms.aiSummary')}</div>
+                  <p className="text-xs text-purple-700 leading-relaxed whitespace-pre-wrap">{analysis.aiAnalysis}</p>
+                  <p className="mt-2 text-xs text-gray-600">{t('aiOutput.disclaimer')}</p>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -230,9 +237,11 @@ export default function SymptomsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    {log.aiTriage && (
-                      <span className="px-2 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs whitespace-pre-wrap">
-                        🤖 {log.aiTriage}
+                    {isRuleBased(log.aiTriage) && (
+                      <span className={`px-2 py-1 rounded-lg text-xs whitespace-pre-wrap max-w-xs ${
+                        isUrgent(log.aiTriage) ? 'bg-red-50 text-red-700 font-semibold' : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {t('mlSafety.ruleBasedCheck')}: {t(isUrgent(log.aiTriage) ? 'mlSafety.triageUrgent' : 'mlSafety.triageRoutine')}
                       </span>
                     )}
                   </div>
@@ -240,6 +249,9 @@ export default function SymptomsPage() {
               </motion.div>
             ))}
           </AnimatePresence>
+          {logs.some((log) => isRuleBased(log.aiTriage)) && (
+            <p className="text-xs text-gray-600">{t('aiOutput.disclaimer')}</p>
+          )}
         </div>
 
         {logs.length === 0 && (

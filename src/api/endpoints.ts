@@ -108,7 +108,8 @@ export const facilitiesApi = {
 
 export const aiApi = {
   chat: (data: { message: string; sessionId?: string }) =>
-    api.post('/ai/chat', data),
+    // AI replies can take longer than the default timeout
+    api.post('/ai/chat', data, { timeout: 45000 }),
   sessions: () => api.get('/ai/sessions', { params: { limit: 100 } }),
   messages: (sessionId: string) =>
     api.get(`/ai/sessions/${sessionId}/messages`, { params: { limit: 100 } }),

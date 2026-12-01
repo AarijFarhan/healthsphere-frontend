@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import DashboardPageHero from '../../components/DashboardPageHero';
 import SelectField from '../../components/form/SelectField';
+import FormattedAiText from '../../components/FormattedAiText';
 import { useAuth } from '../../contexts/AuthContext';
 import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -40,6 +41,7 @@ export default function AIChatPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(true);
   const [error, setError] = useState(false);
+  const [unavailableMessage, setUnavailableMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const role: 'patient' | 'clinician' | 'admin' = user?.role || 'patient';
@@ -106,6 +108,7 @@ export default function AIChatPage() {
   }, [messages]);
 
   const selectSession = async (id: string) => {
+    setUnavailableMessage('');
     if (!id) {
       setSessionId(null);
       setMessages([welcomeMessage()]);
@@ -134,6 +137,7 @@ export default function AIChatPage() {
     setInput('');
     setLoading(true);
     setError(false);
+    setUnavailableMessage('');
     try {
       const res = await aiApi.chat({ message: msg, sessionId: sessionId || undefined });
       const data = res.data || {};
@@ -156,6 +160,10 @@ export default function AIChatPage() {
       }]);
     } catch (err) {
       console.error('Failed to send message:', err);
+      const response = (err as { response?: { status?: number; data?: { message?: unknown } } }).response;
+      if (response?.status === 503 && typeof response.data?.message === 'string') {
+        setUnavailableMessage(response.data.message);
+      }
       setError(true);
     } finally {
       setLoading(false);
@@ -167,6 +175,7 @@ export default function AIChatPage() {
     setSessionId(null);
     setInput('');
     setError(false);
+    setUnavailableMessage('');
   };
 
   return (
@@ -201,7 +210,12 @@ export default function AIChatPage() {
             <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
             <div>
               <div className="font-semibold">{t('errors.sectionTitle')}</div>
-              <p className="mt-0.5">{t('errors.description')}</p>
+              {unavailableMessage ? (
+                // Can carry the emergency note, so it is shown larger and formatted
+                <div className="mt-0.5 text-sm leading-relaxed"><FormattedAiText text={unavailableMessage} /></div>
+              ) : (
+                <p className="mt-0.5">{t('errors.description')}</p>
+              )}
             </div>
           </div>
         )}
@@ -229,7 +243,7 @@ export default function AIChatPage() {
                   }`}
                 >
                   <div className={`text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'text-white' : 'text-gray-800'}`}>
-                    {msg.content}
+                    {msg.role === 'assistant' ? <FormattedAiText text={msg.content} /> : msg.content}
                   </div>
                   <div className={`text-[10px] mt-1 ${msg.role === 'user' ? 'text-teal-200' : 'text-gray-400'}`}>
                     {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -304,7 +318,7 @@ export default function AIChatPage() {
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </button>
         </div>
-        <p className="text-[10px] text-gray-400 text-center mt-2">
+        <p className="text-xs leading-relaxed text-gray-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center mt-2">
           {t('coverage.chat.disclaimer')}
         </p>
       </div>
