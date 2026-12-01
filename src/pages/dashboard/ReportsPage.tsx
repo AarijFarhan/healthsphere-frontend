@@ -21,7 +21,7 @@ export default function ReportsPage() {
   const patientId = user?.patient?.id;
   const [reports, setReports] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   const [generating, setGenerating] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [selectedReport, setSelectedReport] = useState<any>(null);
@@ -29,11 +29,11 @@ export default function ReportsPage() {
   const load = async () => {
     if (!patientId) {
       setLoading(false);
-      setError(true);
+      setError(t('errors.sectionTitle'));
       return;
     }
     setLoading(true);
-    setError(false);
+    setError('');
     try {
       const res = await reportsApi.list(patientId);
       const items = res.data?.data || res.data?.items || [];
@@ -49,7 +49,7 @@ export default function ReportsPage() {
       }
     } catch (err) {
       console.error('Failed to load reports:', err);
-      setError(true);
+      setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ export default function ReportsPage() {
       setReports((prev) => [res.data, ...prev]);
     } catch (err) {
       console.error('Failed to generate report:', err);
-      setError(true);
+      setError(err instanceof Error ? err.message : t('errors.sectionTitle'));
     } finally {
       setGenerating(false);
     }
@@ -120,7 +120,7 @@ export default function ReportsPage() {
             <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
             <div>
               <div className="font-semibold">{t('errors.sectionTitle')}</div>
-              <p className="mt-1 text-xs">{t('errors.description')}</p>
+              {error && <p className="mt-1 text-xs">{error}</p>}
               <button onClick={load} className="mt-2 text-xs font-semibold underline">{t('errors.tryAgain')}</button>
             </div>
           </div>

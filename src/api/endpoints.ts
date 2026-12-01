@@ -92,7 +92,7 @@ export const reportsApi = {
     api.get(`/patients/${patientId}/reports`, { params: { limit: 100 } }),
   get: (id: string) => api.get(`/reports/${id}`),
   create: (patientId: string, type: string) =>
-    api.post(`/patients/${patientId}/reports`, null, { params: { type } }),
+    api.post(`/patients/${patientId}/reports`, {}, { params: { type } }),
 };
 
 export const notificationsApi = {
