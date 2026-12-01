@@ -104,7 +104,7 @@ export default function PatientOverview() {
 
   return (
     <DashboardLayout role="patient">
-      <div className="max-w-7xl space-y-6">
+      <div className="w-full space-y-6">
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">
             <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</span>
@@ -126,6 +126,7 @@ export default function PatientOverview() {
             </div>
             <div className="flex-1">
               <h1 className="text-2xl font-bold">{t('pages.patientOverview.welcome', { name: displayName.split(' ')[0] })}</h1>
+              <p className="mt-1 text-sm text-teal-50/90">{t('pages.patientOverview.description')}</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 {patient?.dob && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 text-xs"><Clock className="w-3 h-3" /> {t('coverage.clinicianExtras.dob')} {new Date(patient.dob).toLocaleDateString(i18n.language.startsWith('ur') ? 'ur-PK' : 'en-US')}</span>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { facilitiesApi, patientsApi } from '../../api/endpoints';
 import {
@@ -178,11 +179,8 @@ export default function PatientSettings() {
 
   return (
     <DashboardLayout role={role}>
-      <div className="max-w-3xl space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2"><Settings className="w-6 h-6 text-teal-600" /> {t('pages.settings.title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('pages.settings.description')}</p>
-        </div>
+      <div className="space-y-6">
+        <DashboardPageHero title={t('pages.settings.title')} subtitle={t('pages.settings.description')} />
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">

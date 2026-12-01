@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Activity, FileText, Stethoscope, Syringe, Pill, Camera, NotebookPen, Building, AlertTriangle } from 'lucide-react';
@@ -72,10 +73,7 @@ export default function PatientTimeline() {
   return (
     <DashboardLayout role="patient">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('pages.timeline.title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('pages.timeline.description')}</p>
-        </div>
+        <DashboardPageHero title={t('pages.timeline.title')} subtitle={t('pages.timeline.description')} />
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">

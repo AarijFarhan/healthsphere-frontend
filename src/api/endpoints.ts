@@ -38,6 +38,7 @@ export const patientsApi = {
 
 export const appointmentsApi = {
   list: () => api.get('/appointments'),
+  pendingCount: () => api.get('/appointments/pending-count'),
   create: (data: any) => api.post('/appointments', data),
   update: (id: string, data: any) => api.patch(`/appointments/${id}`, data),
 };

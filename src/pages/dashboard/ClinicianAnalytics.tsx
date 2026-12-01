@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi } from '../../api/endpoints';
 import { Activity, TrendingDown, Clock, Zap } from 'lucide-react';
@@ -50,10 +51,7 @@ export default function ClinicianAnalytics() {
   return (
     <DashboardLayout role="clinician">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('pages.analytics.title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('pages.analytics.description')}</p>
-        </div>
+        <DashboardPageHero title={t('pages.analytics.title')} subtitle={t('pages.analytics.description')} />
 
         {error && (
           <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>

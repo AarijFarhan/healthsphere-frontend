@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { Send, Brain, Sparkles, User, Bot, RefreshCw, HeartPulse, Pill, Stethoscope, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -169,16 +170,12 @@ export default function AIChatPage() {
 
   return (
     <DashboardLayout role={role}>
-      <div className="max-w-4xl mx-auto h-[calc(100vh-8rem)] flex flex-col">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Brain className="w-6 h-6 text-purple-600" />
-              {t('pages.chat.title')}
-            </h1>
-            <p className="text-sm text-gray-500">{t('pages.chat.description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
+      <div className="h-[calc(100vh-8rem)] flex flex-col">
+        <div className="mb-4">
+          <DashboardPageHero
+            title={t('pages.chat.title')}
+            subtitle={t('pages.chat.description')}
+            actions={<>
             <select
               value={sessionId || ''}
               onChange={(e) => selectSession(e.target.value)}
@@ -193,7 +190,8 @@ export default function AIChatPage() {
             <button onClick={clearChat} className="btn-ghost text-sm flex items-center gap-1">
               <RefreshCw className="w-4 h-4" /> {t('pages.chat.clear')}
             </button>
-          </div>
+            </>}
+          />
         </div>
 
         {error && (

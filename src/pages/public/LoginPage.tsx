@@ -119,7 +119,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
+    <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-white to-teal-50/70">
       <div className="absolute right-4 top-4 z-10">
         <LanguageSwitcher />
       </div>
@@ -167,7 +167,7 @@ export default function LoginPage() {
 
       {/* ── Right panel — form ── */}
       <div className="w-full lg:w-1/2 flex items-center justify-center px-4 sm:px-8 py-12">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md rounded-3xl border border-white/80 bg-white/85 p-6 sm:p-8 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-sm">
           {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2">
@@ -374,7 +374,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-gray-200" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-gray-50 px-4 text-gray-400">{t('publicPages.login.demoPrompt')}</span>
+              <span className="bg-white px-4 text-gray-400">{t('publicPages.login.demoPrompt')}</span>
             </div>
           </div>
 

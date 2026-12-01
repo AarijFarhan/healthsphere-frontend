@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Activity, Filter, TrendingDown, TrendingUp, Minus } from 'lucide-react';
@@ -13,32 +14,40 @@ export default function PatientLabs() {
   const [labs, setLabs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedMetric, setSelectedMetric] = useState('all');
-  const [dateRange, setDateRange] = useState('6m');
+  const [dateRange, setDateRange] = useState('all');
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       try {
-        const me = await patientsApi.get(user?.patient?.id || '');
-        const end = new Date();
-        const start = new Date();
-        if (dateRange === '3m') start.setMonth(start.getMonth() - 3);
-        else if (dateRange === '6m') start.setMonth(start.getMonth() - 6);
-        else if (dateRange === '1y') start.setFullYear(start.getFullYear() - 1);
+        const patientId = user?.patient?.id;
+        if (!patientId) {
+          setLabs([]);
+          return;
+        }
+        const params: any = {};
+        if (dateRange !== 'all') {
+          const end = new Date();
+          const start = new Date();
+          if (dateRange === '3m') start.setMonth(start.getMonth() - 3);
+          else if (dateRange === '6m') start.setMonth(start.getMonth() - 6);
+          else if (dateRange === '1y') start.setFullYear(start.getFullYear() - 1);
+          params.startDate = start.toISOString();
+          params.endDate = end.toISOString();
+        }
 
-        const res = await patientsApi.labResults(me.data.id, {
-          startDate: start.toISOString(),
-          endDate: end.toISOString(),
-        });
-        setLabs(res.data);
+        const res = await patientsApi.labResults(patientId, params);
+        const payload = res.data;
+        setLabs(Array.isArray(payload) ? payload : payload?.data || payload?.items || []);
       } catch (err) {
         console.error('Failed to load labs:', err);
+        setLabs([]);
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [user, dateRange]);
+  }, [user?.patient?.id, dateRange]);
 
   // Get unique metrics
   const metrics = [...new Set(labs.map((l: any) => l.testName))];
@@ -83,12 +92,10 @@ export default function PatientLabs() {
   return (
     <DashboardLayout role="patient">
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('pages.labs.title')}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.labs.description')}</p>
-          </div>
-          <div className="flex gap-2">
+        <DashboardPageHero
+          title={t('pages.labs.title')}
+          subtitle={t('pages.labs.description')}
+          actions={<div className="flex flex-wrap gap-2">
             <select
               value={selectedMetric}
               onChange={(e) => setSelectedMetric(e.target.value)}
@@ -104,12 +111,13 @@ export default function PatientLabs() {
               onChange={(e) => setDateRange(e.target.value)}
               className="input-field text-sm !py-2 !w-auto"
             >
+              <option value="all">All time</option>
               <option value="3m">{t('pages.labs.last3Months')}</option>
               <option value="6m">{t('pages.labs.last6Months')}</option>
               <option value="1y">{t('pages.labs.lastYear')}</option>
             </select>
-          </div>
-        </div>
+          </div>}
+        />
 
         {/* Chart */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -148,14 +156,14 @@ export default function PatientLabs() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left">
+              <thead className="bg-teal-600 text-left">
                 <tr>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.test')}</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.value')}</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.range')}</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.date')}</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.facility')}</th>
-                  <th className="px-4 py-3 font-medium text-gray-700">{t('coverage.labs.status')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.test')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.value')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.range')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.date')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.facility')}</th>
+                  <th className="px-4 py-3 font-medium text-white">{t('coverage.labs.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

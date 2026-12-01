@@ -99,6 +99,7 @@
   "pages": {
     "patientOverview": {
       "welcome": "Welcome back, {{name}} 👋",
+      "description": "Your health summary, care activity, and recent insights in one place.",
       "conditions": "Conditions",
       "allergies": "Allergies",
       "appointments": "Appointments",
@@ -149,6 +150,7 @@
       "title": "Patients",
       "back": "Back to patient list",
       "description": "Search, sort, and manage your patient roster.",
+      "patientSummary": "Patient profile and recent medical history.",
       "search": "Search by patient name...",
       "mostRecent": "Most Recent",
       "nameAZ": "Name A–Z",
@@ -181,6 +183,9 @@
     "admin": {
       "title": "Admin Dashboard",
       "description": "Platform-wide analytics, KPIs, and system health."
+    },
+    "adminResource": {
+      "description": "Review and manage records across the HealthSphere platform."
     },
     "chat": {
       "title": "AI Health Assistant",
@@ -219,6 +224,7 @@
     },
     "notifications": {
       "title": "Notifications",
+      "description": "Stay up to date with alerts and updates about your care.",
       "unread": "{{count}} unread notifications"
     },
     "settings": {

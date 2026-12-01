@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { appointmentsApi, cliniciansApi } from '../../api/endpoints';
 import { onAppointmentStatus } from '../../lib/socket';
@@ -119,15 +120,13 @@ export default function PatientAppointments() {
   return (
     <DashboardLayout role="patient">
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('pages.appointments.title')}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.appointments.description')}</p>
-          </div>
-          <button onClick={() => setShowBook(true)} className="btn-primary text-sm !py-2.5 flex items-center gap-2">
+        <DashboardPageHero
+          title={t('pages.appointments.title')}
+          subtitle={t('pages.appointments.description')}
+          actions={<button onClick={() => setShowBook(true)} className="btn-primary text-sm !py-2.5 flex items-center gap-2">
             <Plus className="w-4 h-4" /> {t('pages.appointments.book')}
-          </button>
-        </div>
+          </button>}
+        />
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import {
   Users, Building, FileText, Brain, Upload, Activity,
   TrendingUp, Shield, Clock, Zap, Calendar,
@@ -87,17 +88,13 @@ export default function AdminDashboard() {
     <DashboardLayout role="admin">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Server className="w-6 h-6 text-teal-600" /> {t('pages.admin.title')}
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.admin.description')}</p>
-          </div>
-          <button onClick={refresh} disabled={refreshing} className="btn-secondary text-sm flex items-center gap-2 disabled:opacity-50">
+        <DashboardPageHero
+          title={t('pages.admin.title')}
+          subtitle={t('pages.admin.description')}
+          actions={<button onClick={refresh} disabled={refreshing} className="btn-secondary text-sm flex items-center gap-2 disabled:opacity-50">
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> {t('common.refresh')}
-          </button>
-        </div>
+          </button>}
+        />
 
         {error && (
           <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>

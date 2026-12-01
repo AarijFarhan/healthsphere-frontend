@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { symptomsApi } from '../../api/endpoints';
 import { Stethoscope, Plus, TrendingUp, Brain, Activity, AlertTriangle, X } from 'lucide-react';
@@ -122,7 +123,7 @@ export default function SymptomsPage() {
 
   return (
     <DashboardLayout role="patient">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="space-y-6">
         {error && (
           <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
             <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
@@ -134,22 +135,18 @@ export default function SymptomsPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Stethoscope className="w-6 h-6 text-teal-600" /> {t('pages.symptoms.title')}
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.symptoms.description')}</p>
-          </div>
-          <div className="flex gap-2">
+        <DashboardPageHero
+          title={t('pages.symptoms.title')}
+          subtitle={t('pages.symptoms.description')}
+          actions={<>
             <button onClick={runAnalysis} disabled={analyzing || logs.length === 0} className="btn-secondary text-sm flex items-center gap-2 disabled:opacity-50">
               <Brain className="w-4 h-4" /> {analyzing ? t('pages.insights.analyzing') : t('pages.symptoms.analyze')}
             </button>
             <button onClick={() => setShowAdd(true)} className="btn-primary text-sm flex items-center gap-2">
               <Plus className="w-4 h-4" /> {t('pages.symptoms.log')}
             </button>
-          </div>
-        </div>
+          </>}
+        />
 
         <AnimatePresence>
           {analysis && (

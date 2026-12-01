@@ -34,6 +34,7 @@ import NotificationsPage from './pages/dashboard/NotificationsPage';
 import ClinicianDashboard from './pages/dashboard/ClinicianDashboard';
 import ClinicianPatients from './pages/dashboard/ClinicianPatients';
 import ClinicianAnalytics from './pages/dashboard/ClinicianAnalytics';
+import ClinicianAppointments from './pages/dashboard/ClinicianAppointments';
 
 // ── Admin pages ──
 import AdminDashboard from './pages/dashboard/AdminDashboard';
@@ -87,6 +88,7 @@ export default function App() {
             {/* ─── CLINICIAN DASHBOARD ─── */}
             <Route path="/dashboard/clinician" element={<ProtectedRoute roles={['clinician']}><ClinicianDashboard /></ProtectedRoute>} />
             <Route path="/dashboard/clinician/patients" element={<ProtectedRoute roles={['clinician']}><ClinicianPatients /></ProtectedRoute>} />
+            <Route path="/dashboard/clinician/appointments" element={<ProtectedRoute roles={['clinician']}><ClinicianAppointments /></ProtectedRoute>} />
             <Route path="/dashboard/clinician/analytics" element={<ProtectedRoute roles={['clinician']}><ClinicianAnalytics /></ProtectedRoute>} />
             <Route path="/dashboard/clinician/chat" element={<ProtectedRoute roles={['clinician']}><AIChatPage /></ProtectedRoute>} />
             <Route path="/dashboard/clinician/notifications" element={<ProtectedRoute roles={['clinician']}><NotificationsPage /></ProtectedRoute>} />

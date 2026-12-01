@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { cliniciansApi, patientsApi } from '../../api/endpoints';
 import { Search, ChevronRight, User, FileText, Activity } from 'lucide-react';
@@ -105,28 +106,23 @@ export default function ClinicianPatients() {
     return (
       <DashboardLayout role={role}>
         <div className="space-y-6">
-          <button
-            onClick={() => setSelectedPatient(null)}
-            className="text-sm text-teal-600 hover:underline flex items-center gap-1"
-          >
-            ← {t('pages.clinicianPatients.back')}
-          </button>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 bg-teal-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
-                {selectedPatient.fullName[0]}
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{selectedPatient.fullName}</h1>
-                <div className="flex gap-2 mt-1">
-                  {selectedPatient.chronicConditions?.map((c: string) => (
-                    <span key={c} className="px-2 py-0.5 bg-orange-50 text-orange-700 rounded-full text-xs">{c}</span>
-                  ))}
-                </div>
-              </div>
+          <DashboardPageHero
+            title={selectedPatient.fullName}
+            subtitle={t('pages.clinicianPatients.patientSummary')}
+            actions={<button
+              onClick={() => setSelectedPatient(null)}
+              className="btn-ghost text-sm flex items-center gap-1"
+            >
+              ← {t('pages.clinicianPatients.back')}
+            </button>}
+          />
+          {selectedPatient.chronicConditions?.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {selectedPatient.chronicConditions.map((condition: string) => (
+                <span key={condition} className="rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700 ring-1 ring-orange-100">{condition}</span>
+              ))}
             </div>
-          </div>
+          )}
 
           {/* AI Insights */}
           {patientInsights.length > 0 && (
@@ -206,10 +202,7 @@ export default function ClinicianPatients() {
   return (
     <DashboardLayout role={role}>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('pages.clinicianPatients.title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('pages.clinicianPatients.description')}</p>
-        </div>
+        <DashboardPageHero title={t('pages.clinicianPatients.title')} subtitle={t('pages.clinicianPatients.description')} />
 
         {error && (
           <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>

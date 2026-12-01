@@ -11,7 +11,7 @@ export default function AuthPageShell({ title, description, children }: {
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-teal-50/70 p-6">
       <div className="absolute right-4 top-4 z-10">
         <LanguageSwitcher />
       </div>
@@ -19,7 +19,7 @@ export default function AuthPageShell({ title, description, children }: {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md rounded-3xl border border-white/80 bg-white/90 p-7 sm:p-9 shadow-[0_24px_70px_-35px_rgba(15,23,42,0.28)] backdrop-blur-sm"
       >
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2">

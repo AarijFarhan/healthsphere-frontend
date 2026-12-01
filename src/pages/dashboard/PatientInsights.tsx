@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { patientsApi } from '../../api/endpoints';
 import { Brain, TrendingDown, TrendingUp, Minus, AlertTriangle, Sparkles, RefreshCw } from 'lucide-react';
@@ -28,23 +29,30 @@ export default function PatientInsights() {
   const loadInsights = async () => {
     setLoading(true);
     try {
-      const me = await patientsApi.get(user?.patient?.id || '');
-      const res = await patientsApi.insights(me.data.id);
-      setInsights(res.data);
+      const patientId = user?.patient?.id;
+      if (!patientId) {
+        setInsights([]);
+        return;
+      }
+      const res = await patientsApi.insights(patientId);
+      const payload = res.data;
+      setInsights(Array.isArray(payload) ? payload : payload?.data || payload?.items || []);
     } catch (err) {
       console.error('Failed to load insights:', err);
+      setInsights([]);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { loadInsights(); }, [user]);
+  useEffect(() => { loadInsights(); }, [user?.patient?.id]);
 
   const handleGenerate = async () => {
     setGenerating(true);
     try {
-      const me = await patientsApi.get(user?.patient?.id || '');
-      await patientsApi.generateInsights(me.data.id);
+      const patientId = user?.patient?.id;
+      if (!patientId) return;
+      await patientsApi.generateInsights(patientId);
       await loadInsights();
     } catch (err) {
       console.error('Failed to generate insights:', err);
@@ -64,12 +72,10 @@ export default function PatientInsights() {
   return (
     <DashboardLayout role="patient">
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('pages.insights.title')}</h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.insights.description')}</p>
-          </div>
-          <button
+        <DashboardPageHero
+          title={t('pages.insights.title')}
+          subtitle={t('pages.insights.description')}
+          actions={<button
             onClick={handleGenerate}
             disabled={generating}
             className="btn-primary text-sm !py-2.5 flex items-center gap-2 disabled:opacity-50"
@@ -80,8 +86,8 @@ export default function PatientInsights() {
               <Sparkles className="w-4 h-4" />
             )}
             {generating ? t('pages.insights.analyzing') : t('pages.insights.generate')}
-          </button>
-        </div>
+          </button>}
+        />
 
         <div className="grid gap-4">
           {insights.map((ins: any, i: number) => {

@@ -8,6 +8,7 @@ import {
   Stethoscope, Upload, X,
 } from 'lucide-react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import LoadingSkeleton from '../../components/LoadingSkeleton';
 import { adminApi } from '../../api/endpoints';
 
@@ -205,27 +206,23 @@ export default function AdminResourcePage({ resource }: { resource: AdminResourc
   return (
     <DashboardLayout role="admin">
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link to="/dashboard/admin" className="p-2 rounded-lg hover:bg-gray-100 text-gray-600" title={t('common.back')}>
+        <DashboardPageHero
+          title={t(config.titleKey)}
+          subtitle={t('pages.adminResource.description')}
+          actions={<>
+            <Link to="/dashboard/admin" className="btn-ghost text-sm flex items-center gap-1" title={t('common.back')}>
               <ArrowLeft className="w-5 h-5" />
+              {t('common.back')}
             </Link>
-            <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
-              <config.icon className="w-5 h-5 text-teal-600" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">{t(config.titleKey)}</h1>
-              <p className="text-xs text-gray-500">{total} {t('coverage.admin.records').toLowerCase()}</p>
-            </div>
-          </div>
-          <button
+            <button
             onClick={() => { setRefreshing(true); setReloadToken((value) => value + 1); }}
             disabled={refreshing}
             className="btn-secondary text-sm flex items-center gap-2 disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> {t('common.refresh')}
-          </button>
-        </div>
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> {t('common.refresh')}
+            </button>
+          </>}
+        />
 
         {error && <div className="bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{error}</div>}
 
@@ -247,10 +244,10 @@ export default function AdminResourcePage({ resource }: { resource: AdminResourc
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-left text-xs text-gray-500 uppercase tracking-wide">
+                <thead className="bg-teal-600 text-left text-xs text-white uppercase tracking-wide">
                   <tr>
                     {config.columns.map((column) => (
-                      <th key={column.key} className="px-4 py-3 font-medium whitespace-nowrap">{column.label}</th>
+                      <th key={column.key} className="px-4 py-3 font-medium whitespace-nowrap text-white">{column.label}</th>
                     ))}
                   </tr>
                 </thead>

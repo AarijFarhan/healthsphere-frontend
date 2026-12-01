@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationsApi } from '../../api/endpoints';
 import { onNotification } from '../../lib/socket';
@@ -124,7 +125,7 @@ export default function NotificationsPage() {
 
   return (
     <DashboardLayout role={role}>
-      <div className="max-w-3xl mx-auto space-y-6">
+      <div className="space-y-6">
         {error && (
           <div role="alert" className="flex items-start gap-2 rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
             <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
@@ -136,19 +137,15 @@ export default function NotificationsPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <Bell className="w-6 h-6 text-teal-600" /> {t('pages.notifications.title')}
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">{t('pages.notifications.unread', { count: unreadCount })}</p>
-          </div>
-          {unreadCount > 0 && (
+        <DashboardPageHero
+          title={t('pages.notifications.title')}
+          subtitle={t('pages.notifications.description')}
+          actions={unreadCount > 0 && (
             <button onClick={markAllRead} className="btn-secondary text-sm">
               {t('common.markAllRead')}
             </button>
           )}
-        </div>
+        />
 
         <div className="space-y-2">
           <AnimatePresence>

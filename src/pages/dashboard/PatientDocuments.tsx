@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import DashboardPageHero from '../../components/DashboardPageHero';
 import { useAuth } from '../../contexts/AuthContext';
 import { documentsApi } from '../../api/endpoints';
 import { Upload, FileText, Clock, CheckCircle, XCircle, Loader2, Scan, Eye, Trash2, AlertTriangle } from 'lucide-react';
@@ -158,10 +159,7 @@ export default function PatientDocuments() {
   return (
     <DashboardLayout role="patient">
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('pages.documents.title')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('pages.documents.description')}</p>
-        </div>
+        <DashboardPageHero title={t('pages.documents.title')} subtitle={t('pages.documents.description')} />
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl flex items-center justify-between gap-3">
